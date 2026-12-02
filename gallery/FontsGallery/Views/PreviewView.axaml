@@ -30,6 +30,7 @@
               <Border BorderThickness="0,1,0,0" BorderBrush="{atom:SharedTokenResource ColorBorderSecondary}" Padding="0,15,0,0">
                 <TextBlock Classes="galleryText" Name="PreviewCanvas" MinHeight="260" Text="{Binding Preview.PreviewText}" TextWrapping="Wrap"
                            FontFamily="{Binding Preview.PreviewFontFamily}" FontWeight="{Binding Preview.PreviewWeight}"
+                           FontStyle="{Binding Preview.PreviewStyle}"
                            FontSize="{Binding Preview.PreviewFontSize}" LineHeight="{Binding Preview.PreviewLineHeight}" />
               </Border>
               <Border BorderThickness="0,1,0,0" BorderBrush="{atom:SharedTokenResource ColorBorderSecondary}" Padding="0,10,0,0">
@@ -69,9 +70,9 @@
                              PlaceholderText="{Binding Text.ChooseFont}" AutomationProperties.Name="{Binding Text.FamilyName}" />
             </StackPanel>
             <StackPanel Spacing="5">
-              <TextBlock Classes="galleryText label" Text="{Binding Text.Weight}" />
+              <TextBlock Classes="galleryText label" Text="{Binding Text.Face}" />
               <atom:ComboBox Name="WeightSelector" ItemsSource="{Binding Preview.AvailableFaces}"
-                             SelectedItem="{Binding Preview.SelectedFace, Mode=TwoWay}" AutomationProperties.Name="{Binding Text.Weight}" />
+                             SelectedItem="{Binding Preview.SelectedFace, Mode=TwoWay}" AutomationProperties.Name="{Binding Text.Face}" />
             </StackPanel>
             <Grid ColumnDefinitions="*,*" ColumnSpacing="8">
               <StackPanel Spacing="5">

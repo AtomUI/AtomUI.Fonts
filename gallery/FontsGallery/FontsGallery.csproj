@@ -4,6 +4,8 @@
     <AvaloniaResource Include="Assets/**" />
     <AvaloniaResource Include="../../src/AtomUI.Fonts.AlibabaSans/FONT-NOTICE.txt" Link="Assets/Notices/AtomUI.Fonts.AlibabaSans.txt" />
     <AvaloniaResource Include="../../src/AtomUI.Fonts.AlibabaPuHuiTi/FONT-LICENSE.txt" Link="Assets/Notices/AtomUI.Fonts.AlibabaPuHuiTi.txt" />
+    <AvaloniaResource Include="../../src/AtomUI.Fonts.Inter/FONT-LICENSE.txt" Link="Assets/Notices/AtomUI.Fonts.Inter.txt" />
+    <AvaloniaResource Include="../../src/AtomUI.Fonts.JetBrainsMono/FONT-LICENSE.txt" Link="Assets/Notices/AtomUI.Fonts.JetBrainsMono.txt" />
   </ItemGroup>
   <ItemGroup>
     <!-- The theme package brings the desktop controls, the Ant Design design language and, through them, the generator. -->
@@ -13,9 +15,13 @@
   <ItemGroup Condition="'$(UsePublishedFonts)' != 'true'">
     <ProjectReference Include="../../src/AtomUI.Fonts.AlibabaSans/AtomUI.Fonts.AlibabaSans.csproj" />
     <ProjectReference Include="../../src/AtomUI.Fonts.AlibabaPuHuiTi/AtomUI.Fonts.AlibabaPuHuiTi.csproj" />
+    <ProjectReference Include="../../src/AtomUI.Fonts.Inter/AtomUI.Fonts.Inter.csproj" />
+    <ProjectReference Include="../../src/AtomUI.Fonts.JetBrainsMono/AtomUI.Fonts.JetBrainsMono.csproj" />
   </ItemGroup>
   <ItemGroup Condition="'$(UsePublishedFonts)' == 'true'">
     <PackageReference Include="AtomUI.Fonts.AlibabaSans" />
     <PackageReference Include="AtomUI.Fonts.AlibabaPuHuiTi" />
+    <PackageReference Include="AtomUI.Fonts.Inter" />
+    <PackageReference Include="AtomUI.Fonts.JetBrainsMono" />
   </ItemGroup>
 </Project>

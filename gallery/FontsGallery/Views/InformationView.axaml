@@ -65,7 +65,7 @@
                       <TextBlock Classes="galleryText" Grid.Column="1" Text="{Binding Weight}" VerticalAlignment="Center" />
                       <TextBlock Classes="galleryText" Grid.Column="2" FontSize="24" Text="{Binding $parent[UserControl].((vm:InformationViewModel)DataContext).SelectedFont.Specimen}"
                                  FontFamily="{Binding $parent[UserControl].((vm:InformationViewModel)DataContext).SelectedFont.PreviewFamily}"
-                                 FontWeight="{Binding FontWeight}" />
+                                 FontWeight="{Binding FontWeight}" FontStyle="{Binding Style}" />
                     </Grid>
                   </Border>
                 </DataTemplate>

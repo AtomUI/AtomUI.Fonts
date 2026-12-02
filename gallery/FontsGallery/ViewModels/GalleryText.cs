@@ -57,7 +57,7 @@ public sealed class GalleryText : ReactiveObject
     public string CatalogOrder => Select("目录顺序", "Catalog order");
     public string FamilyName => Select("字族名称", "Family name");
     public string OriginalWeights => Select("字重数量", "Most weights");
-    public string FaceTable => Select("原始字重", "Original weights");
+    public string FaceTable => Select("原始字面", "Original faces");
     public string ClearFilters => Select("清除筛选", "Clear filters");
     public string EmptySearch => Select("没有找到匹配的字族，可尝试其他关键词。", "No matching families. Try another search.");
     public string PreviousPage => Select("上一页", "Previous");
@@ -73,11 +73,12 @@ public sealed class GalleryText : ReactiveObject
     public string TextEditor => Select("样张文本", "Sample text");
     public string ChooseFont => Select("输入字族名称进行筛选", "Type a family name to filter");
     public string Weight => Select("字重", "Weight");
+    public string Face => Select("字面", "Font face");
     public string Size => Select("字号", "Font size");
     public string LineHeight => Select("行高", "Line height");
     public string Reset => Select("重置", "Reset");
     public string CoverageHelp => Select("覆盖按原始字体检查。缺字可能由系统字体补全。", "Coverage is checked against the original font. Missing glyphs may display through system fallback.");
-    public string InformationDescription => Select("查阅 NuGet 包标识、原始字重、来源和许可。", "Check NuGet identity, original weights, and source notices.");
+    public string InformationDescription => Select("查阅 NuGet 包标识、原始字面、来源和许可。", "Check NuGet identity, original faces, and source notices.");
     public string FamilyUri => Select("字体 URI", "Family URI");
     public string SourceVersion => Select("原始字体版本", "Original font version");
     public string LicenseRecord => Select("许可记录", "License record");

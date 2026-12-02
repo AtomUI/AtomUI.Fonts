@@ -137,7 +137,7 @@ public sealed class FontCatalogViewModel : GalleryPageViewModel
         var sorted = _order.Value switch
         {
             FontCatalogOrder.Name => matches.OrderBy(font => font.FamilyName, StringComparer.OrdinalIgnoreCase),
-            FontCatalogOrder.WeightCount => matches.OrderByDescending(font => font.Faces.Count)
+            FontCatalogOrder.WeightCount => matches.OrderByDescending(font => font.Faces.Select(face => face.Weight).Distinct().Count())
                 .ThenBy(font => font.FamilyName, StringComparer.OrdinalIgnoreCase),
             _ => matches
         };

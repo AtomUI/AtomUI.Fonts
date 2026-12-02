@@ -8,9 +8,9 @@ AtomUI.Fonts 将原始字体封装为可单独安装的 Avalonia NuGet 包，并
 
 | 项目 | 职责 |
 |---|---|
-| `AtomUI.Fonts.<Family>` | 封装一个字族的原始文件、字体集合、常量和 AppBuilder 注册入口。现有字族为 Alibaba Sans 和 Alibaba PuHuiTi 3.0。 |
+| `AtomUI.Fonts.<Family>` | 封装一个字族的原始文件、字体集合、常量和 AppBuilder 注册入口。现有字族包括 Alibaba Sans、Alibaba PuHuiTi 3.0、Inter 和 JetBrains Mono。 |
 | `AtomUI.Fonts.Shared` | 维护跨字族使用的字体基础功能，目前提供幂等注册守卫。 |
-| Fonts Gallery | 展示字族目录、样张、字重和包信息，以普通应用身份消费字体包。 |
+| Fonts Gallery | 展示字族目录、样张、实际字面和包信息，以普通应用身份消费字体包。 |
 
 字族项目直接引用 Avalonia 和共享功能项目。打包时，共享项目引用转为独立的 NuGet 依赖。共享包直接引用 Avalonia。
 Gallery 和测试独立配置所需的框架依赖。 [共享功能项目](../src/AtomUI.Fonts.Shared/AtomUI.Fonts.Shared.csproj)

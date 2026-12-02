@@ -43,13 +43,16 @@ public sealed class FontPreviewViewModel : ReactiveObject, IDisposable
                 return;
             }
 
-            var weight = _selectedFace.Weight;
+            var (weight, style) = (_selectedFace.Weight, _selectedFace.Style);
             this.RaiseAndSetIfChanged(ref _selectedFont, value);
-            var face = value.Faces.FirstOrDefault(face => face.Weight == weight) ?? value.RegularFace;
+            var face = value.Faces.FirstOrDefault(face => face.Weight == weight && face.Style == style)
+                       ?? value.Faces.FirstOrDefault(face => face.Weight == weight && face.Style == FontStyle.Normal)
+                       ?? value.RegularFace;
             this.RaisePropertyChanged(nameof(AvailableFaces));
             this.RaiseAndSetIfChanged(ref _selectedFace, face, nameof(SelectedFace));
             this.RaisePropertyChanged(nameof(PreviewFontFamily));
             this.RaisePropertyChanged(nameof(PreviewWeight));
+            this.RaisePropertyChanged(nameof(PreviewStyle));
             ApplySample(_sample);
         }
     }
@@ -66,6 +69,7 @@ public sealed class FontPreviewViewModel : ReactiveObject, IDisposable
 
             this.RaiseAndSetIfChanged(ref _selectedFace, value);
             this.RaisePropertyChanged(nameof(PreviewWeight));
+            this.RaisePropertyChanged(nameof(PreviewStyle));
             UpdateCoverage();
         }
     }
@@ -73,6 +77,7 @@ public sealed class FontPreviewViewModel : ReactiveObject, IDisposable
     public IReadOnlyList<FontFaceDescriptor> AvailableFaces => SelectedFont.Faces;
     public FontFamily PreviewFontFamily => SelectedFont.PreviewFamily;
     public FontWeight PreviewWeight => SelectedFace.FontWeight;
+    public FontStyle PreviewStyle => SelectedFace.Style;
     public ReactiveCommand<FontSample, Unit> SelectSample { get; }
     public bool IsParagraph => _sample == FontSample.Paragraph;
     public bool IsCharacters => _sample == FontSample.Characters;
@@ -179,7 +184,7 @@ public sealed class FontPreviewViewModel : ReactiveObject, IDisposable
             _coverageFont = SelectedFont;
         }
 
-        if (!_originalCollection!.TryGetGlyphTypeface(SelectedFont.FamilyName, FontStyle.Normal, PreviewWeight, FontStretch.Normal, out var typeface))
+        if (!_originalCollection!.TryGetGlyphTypeface(SelectedFont.FamilyName, PreviewStyle, PreviewWeight, FontStretch.Normal, out var typeface))
         {
             throw new InvalidOperationException($"Original font could not be loaded: {SelectedFont.PackageId} / {SelectedFace.Name}");
         }

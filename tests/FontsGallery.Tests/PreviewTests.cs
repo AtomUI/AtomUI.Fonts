@@ -1,7 +1,10 @@
 using System.Text.Json;
+using AtomUI.Fonts.Inter;
+using AtomUI.Fonts.JetBrainsMono;
 using Avalonia;
 using Avalonia.Headless;
 using Avalonia.Media;
+using Avalonia.Platform;
 using AtomUI.Toolkits.GalleryBase.Configuration;
 using ReactiveUI;
 using FontsGallery.Models;
@@ -144,7 +147,52 @@ public class PreviewTests
             Assert.Equal(root.GetProperty("sourceVersion").GetString(), font.SourceVersion);
             Assert.Equal(root.GetProperty("licenseStatus").GetString(), font.LicenseStatus);
             Assert.Equal(root.GetProperty("source").GetString(), font.SourceUrl);
-            Assert.Equal(root.GetProperty("faces").EnumerateArray().Select(face => face.GetProperty("weight").GetInt32()), font.Faces.Select(face => face.Weight));
+            var variants = root.GetProperty("faces").EnumerateArray().Select(face => (
+                face.GetProperty("weight").GetInt32(), Enum.Parse<FontStyle>(face.GetProperty("style").GetString()!)));
+            Assert.Equal(variants, font.Faces.Select(face => (face.Weight, face.Style)));
         }
+    }
+
+    [Fact]
+    public void Inter_exposes_its_original_faces_and_the_shared_family_install_version()
+    {
+        var inter = Assert.Single(FontCatalog.All, font => font.PackageId == "AtomUI.Fonts.Inter");
+        var overview = new OverviewViewModel(new Screen()) { InstallFont = inter };
+        var version = typeof(InterFontConstants).Assembly.GetName().Version!.ToString(3);
+        Assert.Equal($"dotnet add package AtomUI.Fonts.Inter --version {version}", overview.CliCommand);
+        Assert.Contains(".WithAtomUIInterFont()", overview.RegistrationSnippet);
+        Assert.True(AssetLoader.Exists(new Uri("avares://FontsGallery/Assets/Notices/AtomUI.Fonts.Inter.txt")));
+
+        using var preview = new FontPreviewViewModel { SelectedFont = inter };
+        preview.SelectedFace = inter.Faces.Single(face => face.Weight == 600);
+        preview.PreviewText = "Inter 中";
+        Assert.Equal("fonts:AtomUIInter#Inter", preview.PreviewFontFamily.ToString());
+        Assert.Equal(FontWeight.SemiBold, preview.PreviewWeight);
+        Assert.Equal(1, preview.MissingGlyphCount);
+        Assert.Contains("U+4E2D", preview.MissingGlyphReport);
+    }
+
+    [Fact]
+    public void JetBrains_Mono_previews_original_italic_faces_and_retains_weight_when_switching_families()
+    {
+        var mono = Assert.Single(FontCatalog.All, font => font.PackageId == "AtomUI.Fonts.JetBrainsMono");
+        var inter = Assert.Single(FontCatalog.All, font => font.PackageId == "AtomUI.Fonts.Inter");
+        var overview = new OverviewViewModel(new Screen()) { InstallFont = mono };
+        var version = typeof(JetBrainsMonoFontConstants).Assembly.GetName().Version!.ToString(3);
+        Assert.Equal($"dotnet add package AtomUI.Fonts.JetBrainsMono --version {version}", overview.CliCommand);
+        Assert.Contains(".WithJetBrainsMonoFont()", overview.RegistrationSnippet);
+        Assert.True(AssetLoader.Exists(new Uri("avares://FontsGallery/Assets/Notices/AtomUI.Fonts.JetBrainsMono.txt")));
+
+        using var preview = new FontPreviewViewModel { SelectedFont = mono, PreviewText = "0 中" };
+        preview.SelectedFace = mono.Faces.Single(face => face.Weight == 700 && face.Style == FontStyle.Italic);
+        Assert.Equal(JetBrainsMonoFontConstants.FontFamily, preview.PreviewFontFamily.ToString());
+        Assert.Equal(FontStyle.Italic, preview.PreviewStyle);
+        Assert.Equal(FontWeight.Bold, preview.PreviewWeight);
+        Assert.Equal(1, preview.MissingGlyphCount);
+        Assert.Contains("U+4E2D", preview.MissingGlyphReport);
+
+        preview.SelectedFont = inter;
+        Assert.Equal(FontStyle.Normal, preview.PreviewStyle);
+        Assert.Equal(FontWeight.Bold, preview.PreviewWeight);
     }
 }
