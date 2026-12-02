@@ -1,17 +1,31 @@
 # AtomUI.Fonts
 
-Embedded font-family packages for Avalonia, with a desktop Fonts Gallery. Each family can be installed independently. The shared package provides font registration helpers.
+[简体中文](README-zh-CN.md)
 
-| Package | Family |
-|---|---|
-| `AtomUI.Fonts.AlibabaSans` | Alibaba Sans |
-| `AtomUI.Fonts.AlibabaPuHuiTi` | Alibaba PuHuiTi 3.0 |
+![AtomUI Fonts](gallery/FontsGallery/Assets/atomui-fonts-banner.webp)
 
-## Quick start
+AtomUI.Fonts is a collection of embedded font packages for Avalonia applications. Each font family is built as a separate NuGet package with an AppBuilder registration method for Avalonia and AtomUI hosts. Fonts Gallery is the desktop application for inspecting the packaged fonts.
+
+## Font families
+
+| Family | Package ID | Included weights |
+|---|---|---|
+| Alibaba Sans | `AtomUI.Fonts.AlibabaSans` | 300, 400, 500, 700, 800, 900 |
+| Alibaba PuHuiTi 3.0 | `AtomUI.Fonts.AlibabaPuHuiTi` | 400 (55 Regular) |
+
+The manifests record the original versions, sources, and included font files. [Alibaba Sans](src/AtomUI.Fonts.AlibabaSans/font-manifest.json) · [Alibaba PuHuiTi](src/AtomUI.Fonts.AlibabaPuHuiTi/font-manifest.json)
+
+## Application setup
+
+Font-family packages built from this checkout depend on Avalonia and `AtomUI.Fonts.Shared`. The public `6.3.1` family packages depend on `AtomUI.Core`. Use a project reference for the setup below, or build a matching set of packages for a local NuGet feed. [NuGet package metadata](https://www.nuget.org/packages/AtomUI.Fonts.AlibabaPuHuiTi/6.3.1) · [Local package builds](docs/engineering.md#候选包检查)
+
+With an `AtomUI.Fonts` checkout beside your application project directory, run the following command from the application project directory.
 
 ```sh
-dotnet add package AtomUI.Fonts.AlibabaPuHuiTi
+dotnet add reference ../AtomUI.Fonts/src/AtomUI.Fonts.AlibabaPuHuiTi/AtomUI.Fonts.AlibabaPuHuiTi.csproj
 ```
+
+Add the font registration to the application's existing AppBuilder chain.
 
 ```csharp
 using AtomUI.Fonts.AlibabaPuHuiTi;
@@ -23,10 +37,34 @@ AppBuilder.Configure<App>()
     .StartWithClassicDesktopLifetime(args);
 ```
 
+Use the full family URI in AXAML.
+
 ```xml
-<TextBlock FontFamily="fonts:AlibabaPuHuiTi#Alibaba PuHuiTi 3.0" Text="Hello, Avalonia" />
+<TextBlock FontFamily="fonts:AlibabaPuHuiTi#Alibaba PuHuiTi 3.0"
+           Text="Hello, Avalonia" />
 ```
 
-See [Usage](docs/usage.md) for AtomUI setup and running the Gallery. See [Architecture](docs/architecture.md), [Engineering](docs/engineering.md), and the [Custom font library engineering standard](docs/custom-font-library-engineering.md) for project design and maintenance. [中文说明](README-zh-CN.md)
+In an AtomUI application, put the same registration before `UseAtomUI()`. The usage guide lists both family URIs and registration methods. [Application usage](docs/usage.md)
 
-Font provenance, license records, and available faces are recorded per family. The repository [LICENSE](LICENSE) covers the wrapper code. [Alibaba Sans manifest](src/AtomUI.Fonts.AlibabaSans/font-manifest.json) · [Alibaba PuHuiTi manifest](src/AtomUI.Fonts.AlibabaPuHuiTi/font-manifest.json)
+## Fonts Gallery
+
+Fonts Gallery provides a searchable font catalog, live specimens with configurable text, weight, size and line height, and glyph coverage for the selected font. It also displays family URIs, original font versions, and source notices.
+
+Run the desktop application from the repository root with the SDK specified in `global.json`.
+
+```sh
+dotnet run --project gallery/FontsGallery.Desktop -f net10.0
+```
+
+## Documentation
+
+| Document | Contents |
+|---|---|
+| [Usage](docs/usage.md) | Avalonia and AtomUI registration, family URIs, and Gallery setup. |
+| [Architecture](docs/architecture.md) | Package boundaries, embedded asset resolution, and registration lifecycle. |
+| [Engineering](docs/engineering.md) | Build, test, package validation, and release workflow. |
+| [Custom font library engineering standard](docs/custom-font-library-engineering.md) | Project structure and verification for new font libraries and families. |
+
+## Licensing
+
+The wrapper code is licensed under the LGPL 3.0 terms in the repository license. Font notices are maintained per family. Alibaba PuHuiTi 3.0 includes its original legal notice. The Alibaba Sans source notice records provenance, and its applicable original license is still under verification. [Code license](LICENSE) · [PuHuiTi legal notice](src/AtomUI.Fonts.AlibabaPuHuiTi/FONT-LICENSE.txt) · [Sans source notice](src/AtomUI.Fonts.AlibabaSans/FONT-NOTICE.txt)
