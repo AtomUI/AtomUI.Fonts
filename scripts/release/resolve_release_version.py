@@ -1,0 +1,169 @@
+#!/usr/bin/env python3
+"""Resolve a font release: the repository's font version against the versions already published on NuGet."""
+from __future__ import annotations
+
+import argparse
+import json
+from pathlib import Path
+import re
+import sys
+import urllib.error
+import urllib.request
+from xml.etree import ElementTree as ET
+
+ROOT = Path(__file__).resolve().parents[2]
+FEED = "https://api.nuget.org/v3-flatcontainer"
+SHARED_ID = "AtomUI.Fonts.Shared"
+STABLE = re.compile(r"^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$")
+PRERELEASE = re.compile(r"^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)-[0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*(?:\+[0-9A-Za-z.-]+)?$")
+
+
+def read_packages():
+    return json.loads((ROOT / "scripts/release/packages.json").read_text())["packages"]
+
+
+def read_repository_version():
+    """Read the font version and the Avalonia lower bound that build/Version.props declares."""
+    props = ET.parse(ROOT / "build/Version.props").getroot()
+    versions = {}
+    for key, property_name in (("targetVersion", "FontsVersion"), ("sharedVersion", "FontsSharedVersion"),
+                               ("avaloniaVersion", "AvaloniaVersion")):
+        version = (props.findtext(f".//{property_name}") or "").strip()
+        if not STABLE.fullmatch(version):
+            raise ValueError(f"build/Version.props must declare {property_name} as a stable version")
+        versions[key] = version
+    return versions
+
+
+def package_version(package_id, repository):
+    return repository["sharedVersion" if package_id == SHARED_ID else "targetVersion"]
+
+
+def fetch_json(url):
+    try:
+        with urllib.request.urlopen(url, timeout=30) as response:
+            payload = json.load(response)
+            if not isinstance(payload, dict) or not isinstance(payload.get("versions"), list):
+                raise ValueError(f"Malformed successful version response: {url}")
+            return payload
+    except urllib.error.HTTPError as error:
+        if error.code == 404:
+            return None
+        raise
+
+
+def published_versions(payload, package_id):
+    """Every published version of a font package. A missing index means the package was never published."""
+    if payload is None:
+        return []
+    if not isinstance(payload, dict) or not isinstance(payload.get("versions"), list):
+        raise ValueError(f"Invalid or missing version index: {package_id}")
+    versions = []
+    for value in payload["versions"]:
+        if not isinstance(value, str):
+            raise ValueError(f"Invalid version in {package_id}")
+        if not STABLE.fullmatch(value) and not PRERELEASE.fullmatch(value):
+            raise ValueError(f"Unsupported version in {package_id}: {value}")
+        versions.append(value)
+    return versions
+
+
+def version_key(value):
+    if not STABLE.fullmatch(value):
+        raise ValueError(f"Expected stable three-part version: {value}")
+    return tuple(map(int, value.split(".")))
+
+
+def published_key(value):
+    """Order published versions the way NuGet does far enough for a release: by version core, a prerelease below it."""
+    core, _, prerelease = value.partition("-")
+    return version_key(core), 0 if prerelease else 1
+
+
+def resolve_release(*, fetch_json=fetch_json, repository_version=None, selected_ids=None):
+    try:
+        packages = read_packages()
+        known = {entry["id"] for entry in packages}
+        if selected_ids is not None and (not selected_ids or len(selected_ids) != len(set(selected_ids)) or not set(selected_ids) <= known):
+            raise ValueError("Selected package IDs must be distinct known font packages")
+        repository = read_repository_version() if repository_version is None else repository_version
+        rows = []
+        for entry in packages:
+            package_id = entry["id"]
+            target = package_version(package_id, repository)
+            target_key = version_key(target)
+            versions = published_versions(fetch_json(f"{FEED}/{package_id.lower()}/index.json"), package_id)
+            latest = max(versions, key=published_key) if versions else None
+            if (latest is not None and (selected_ids is None or package_id in selected_ids)
+                    and version_key(latest.split("-", 1)[0]) > target_key):
+                raise ValueError(f"{package_id} {latest} is already published above the repository version {target}")
+            rows.append({**entry, "targetVersion": target, "currentVersion": latest, "targetExists": target in versions})
+        missing = {row["id"] for row in rows if not row["targetExists"]}
+        selected = set(selected_ids) if selected_ids is not None else missing
+        already = selected.difference(missing)
+        if already:
+            raise ValueError(f"Target already published: {', '.join(sorted(already))}")
+        shared = next(row for row in rows if row["id"] == SHARED_ID)
+        for entry in rows:
+            if entry["id"] not in selected:
+                continue
+            if "manifest" in entry:
+                manifest = json.loads((ROOT / entry["manifest"]).read_text())
+                if manifest.get("licenseStatus") != "source-recorded":
+                    raise ValueError(f"Original font notice is unverified: {entry['id']}")
+            if entry.get("requiresShared") and not shared["targetExists"] and SHARED_ID not in selected:
+                raise ValueError(f"{entry['id']} requires {SHARED_ID} {shared['targetVersion']}; select it in the same batch")
+        ordered = sorted((row["id"] for row in rows if row["id"] in selected), key=lambda name: name != SHARED_ID)
+        return {**repository, "status": "release-required" if ordered else "aligned",
+                "packages": rows, "publishPackages": ordered}
+    except (OSError, ValueError, TypeError, KeyError, ET.ParseError) as error:
+        return {"status": "blocked", "reason": str(error), "publishPackages": []}
+
+
+def check_repository_version(result):
+    """The repository must still declare the version the plan was resolved from."""
+    if result["status"] == "blocked":
+        raise ValueError(result["reason"])
+    repository = read_repository_version()
+    if any(result.get(key) != value for key, value in repository.items()):
+        raise ValueError("build/Version.props changed while the release was being resolved")
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--packages", help="Comma-separated font package IDs; omitted selects only packages missing the repository version")
+    parser.add_argument("--check-repository", action="store_true")
+    parser.add_argument("--output", type=Path)
+    parser.add_argument("--require-shared", action="store_true", help="Check the public Shared dependency before uploading a family package")
+    args = parser.parse_args()
+    if args.require_shared:
+        try:
+            version = read_repository_version()["sharedVersion"]
+            shared_index = fetch_json(f"{FEED}/{SHARED_ID.lower()}/index.json")
+            if version not in published_versions(shared_index, SHARED_ID):
+                raise ValueError(f"{SHARED_ID} {version} is not yet available on the public feed")
+            package_id = SHARED_ID.lower()
+            archive = f"{FEED}/{package_id}/{version}/{package_id}.{version}.nupkg"
+            with urllib.request.urlopen(urllib.request.Request(archive, method="HEAD"), timeout=15):
+                pass
+            print(f"Available on the public feed: {SHARED_ID} {version}")
+            return 0
+        except (OSError, ValueError, ET.ParseError) as error:
+            print(str(error), file=sys.stderr)
+            return 2
+    selected = [value.strip() for value in args.packages.split(",")] if args.packages else None
+    result = resolve_release(selected_ids=selected)
+    if args.check_repository:
+        try:
+            check_repository_version(result)
+        except ValueError as error:
+            result = {"status": "blocked", "reason": str(error), "publishPackages": []}
+    serialized = json.dumps(result, ensure_ascii=False, indent=2) + "\n"
+    if args.output:
+        args.output.write_text(serialized)
+    print(serialized, end="")
+    return 2 if result["status"] == "blocked" else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
