@@ -1,0 +1,9 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <Description>Embedded Alibaba Sans fonts for Avalonia applications.</Description>
+    <FontLicenseFile>FONT-NOTICE.txt</FontLicenseFile>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../AtomUI.Fonts.Shared/AtomUI.Fonts.Shared.csproj" />
+  </ItemGroup>
+</Project>

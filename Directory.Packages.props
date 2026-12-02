@@ -1,0 +1,19 @@
+<Project>
+  <PropertyGroup><ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally></PropertyGroup>
+  <ItemGroup>
+    <!-- The plain Avalonia version is a lower bound. -->
+    <PackageVersion Include="Avalonia" Version="$(AvaloniaVersion)" />
+    <!-- Gallery and tests: consumers of AtomUI, pinned to one reviewed version. -->
+    <PackageVersion Include="AtomUI.Desktop.Controls.Themes.AntDesign" Version="[$(AtomUIVersion)]" />
+    <PackageVersion Include="AtomUI.Toolkits.GalleryBase" Version="[$(AtomUIVersion)]" />
+    <PackageVersion Include="Avalonia.Desktop" Version="[$(AvaloniaVersion)]" />
+    <PackageVersion Include="Avalonia.Headless" Version="[$(AvaloniaVersion)]" />
+    <PackageVersion Include="Avalonia.Skia" Version="[$(AvaloniaVersion)]" />
+    <PackageVersion Include="Microsoft.NET.Test.Sdk" Version="18.3.0" />
+    <PackageVersion Include="xunit.v3" Version="3.2.2" />
+    <PackageVersion Include="xunit.runner.visualstudio" Version="3.1.5" />
+    <!-- Consuming the font packages as NuGet packages, for example with UsePublishedFonts=true. -->
+    <PackageVersion Include="AtomUI.Fonts.AlibabaSans" Version="[$(FontsVersion)]" />
+    <PackageVersion Include="AtomUI.Fonts.AlibabaPuHuiTi" Version="[$(FontsVersion)]" />
+  </ItemGroup>
+</Project>

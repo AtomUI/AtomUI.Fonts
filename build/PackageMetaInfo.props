@@ -1,0 +1,13 @@
+<Project>
+  <PropertyGroup>
+    <Authors>Qinware Technologies Ltd.</Authors>
+    <Company>Qinware Technologies Ltd.</Company>
+    <RepositoryUrl>https://github.com/AtomUI/AtomUI.Fonts</RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
+    <PackageProjectUrl>https://github.com/AtomUI/AtomUI.Fonts</PackageProjectUrl>
+    <PublishRepositoryUrl>true</PublishRepositoryUrl>
+    <PackageIcon>logo.png</PackageIcon>
+    <PackageTags>avalonia;AtomUI;Fonts;Typography</PackageTags>
+    <Deterministic>true</Deterministic>
+  </PropertyGroup>
+</Project>

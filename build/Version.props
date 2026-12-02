@@ -1,0 +1,12 @@
+<Project>
+  <PropertyGroup>
+    <!-- Font packages version on their own line. Neither AtomUI nor Avalonia versions take part in it. -->
+    <FontsVersion>6.3.2</FontsVersion>
+    <FontsSharedVersion>1.0.0</FontsSharedVersion>
+    <!-- The Gallery and tests consume the published AtomUI framework packages. -->
+    <AtomUIVersion>6.3.1</AtomUIVersion>
+    <!-- The Avalonia version the font packages are compiled and verified against. It is published as a lower bound. -->
+    <AvaloniaVersion>12.2.0</AvaloniaVersion>
+    <Version>$(FontsVersion)</Version>
+  </PropertyGroup>
+</Project>

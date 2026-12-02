@@ -1,0 +1,10 @@
+.artifacts/
+.superpowers/
+**/bin/
+**/obj/
+**/GeneratedFiles/
+.idea/
+.vs/
+.DS_Store
+__pycache__/
+*.pyc

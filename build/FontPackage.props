@@ -1,0 +1,23 @@
+<Project>
+  <PropertyGroup>
+    <TargetFrameworks>$(FontsTargetFrameworks)</TargetFrameworks>
+    <IsPackable>true</IsPackable>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <PackageReadmeFile>README.nuget.md</PackageReadmeFile>
+    <PackageLicenseFile>LICENSE</PackageLicenseFile>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Avalonia" />
+    <None Include="$(MSBuildThisFileDirectory)../resources/logo.png" Pack="true" PackagePath="/" />
+    <None Include="$(MSBuildThisFileDirectory)../LICENSE" Pack="true" PackagePath="/" />
+    <None Include="README.nuget.md" Pack="true" PackagePath="/" />
+  </ItemGroup>
+  <PropertyGroup Condition="'$(MSBuildProjectName)' != 'AtomUI.Fonts.Shared'">
+    <PackageLicenseFile>PACKAGE-LICENSE.txt</PackageLicenseFile>
+  </PropertyGroup>
+  <ItemGroup Condition="'$(MSBuildProjectName)' != 'AtomUI.Fonts.Shared'">
+    <AvaloniaResource Include="Assets/*.ttf;Assets/*.otf" />
+    <None Include="PACKAGE-LICENSE.txt;font-manifest.json;$(FontLicenseFile)"
+          Pack="true" PackagePath="/" />
+  </ItemGroup>
+</Project>

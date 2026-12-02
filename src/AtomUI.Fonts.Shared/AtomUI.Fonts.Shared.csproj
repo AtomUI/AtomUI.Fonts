@@ -1,0 +1,6 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <Description>Shared font collection registration for AtomUI font packages on Avalonia.</Description>
+    <Version>$(FontsSharedVersion)</Version>
+  </PropertyGroup>
+</Project>

@@ -1,0 +1,10 @@
+<Project>
+  <PropertyGroup>
+    <Configuration Condition="'$(Configuration)' == ''">Debug</Configuration>
+    <!-- Debug builds the development framework only. Release packages ship every runtime AtomUI supports. -->
+    <FontsDevelopTargetFramework>net10.0</FontsDevelopTargetFramework>
+    <FontsPackageTargetFrameworks>net8.0;net10.0;net11.0</FontsPackageTargetFrameworks>
+    <FontsTargetFrameworks Condition="'$(Configuration)' != 'Release'">$(FontsDevelopTargetFramework)</FontsTargetFrameworks>
+    <FontsTargetFrameworks Condition="'$(Configuration)' == 'Release'">$(FontsPackageTargetFrameworks)</FontsTargetFrameworks>
+  </PropertyGroup>
+</Project>

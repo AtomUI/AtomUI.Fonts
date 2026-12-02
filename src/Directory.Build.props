@@ -1,0 +1,5 @@
+<Project>
+  <!-- All projects under src/ produce NuGet packages. -->
+  <Import Project="../Directory.Build.props" />
+  <Import Project="../build/FontPackage.props" />
+</Project>

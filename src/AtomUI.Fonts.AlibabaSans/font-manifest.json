@@ -1,0 +1,55 @@
+{
+  "packageId": "AtomUI.Fonts.AlibabaSans",
+  "familyName": "Alibaba Sans",
+  "familyUri": "fonts:AlibabaSans#Alibaba Sans",
+  "source": "https://fonts.alibabagroup.com/",
+  "sourceVersion": "Version 1.02",
+  "license": "FONT-NOTICE.txt",
+  "faces": [
+    {
+      "file": "Assets/AlibabaSans-Light.ttf",
+      "name": "Light",
+      "weight": 300,
+      "style": "Normal",
+      "sha256": "0cfbd15f6c56c9164e39d723c37ae161bb0187227416018cd14f8609d7ae6ff6"
+    },
+    {
+      "file": "Assets/AlibabaSans-Regular.ttf",
+      "name": "Regular",
+      "weight": 400,
+      "style": "Normal",
+      "sha256": "6174ff89f08a70275f841d981ef4820c8a6df353c0e65c4ee8260bb6abf89305"
+    },
+    {
+      "file": "Assets/AlibabaSans-Medium.ttf",
+      "name": "Medium",
+      "weight": 500,
+      "style": "Normal",
+      "sha256": "68cfc7d45e6c8a71aeb8686266e958ff943a22e77fc6fc7b9b5306057fa520c4"
+    },
+    {
+      "file": "Assets/AlibabaSans-Bold.ttf",
+      "name": "Bold",
+      "weight": 700,
+      "style": "Normal",
+      "sha256": "1fc42f7aadaba2f9750e4190d8f31b3e838a3aa5f691a7ce58fb132ab94d0470"
+    },
+    {
+      "file": "Assets/AlibabaSans-Heavy.ttf",
+      "name": "Heavy",
+      "weight": 800,
+      "style": "Normal",
+      "sha256": "b503df0e1904926066e3f7f6a6a7f4aa77f9e34566820e65b23d248fd4aa235b"
+    },
+    {
+      "file": "Assets/AlibabaSans-Black.ttf",
+      "name": "Black",
+      "weight": 900,
+      "style": "Normal",
+      "sha256": "5b459f9f01ade77d94fdff1d0f8c3112c47b474ee8b154dfe61463ea535deab6"
+    }
+  ],
+  "licenseStatus": "unverified",
+  "sourceArchive": "https://fonts.alibabadesign.com/AlibabaSans.zip",
+  "sourceArchiveSha256": "9f42a7ce944a012ab5693f9a10cf5707e43f5c70f2efe81bba3c9ca27b8b08c5"
+}

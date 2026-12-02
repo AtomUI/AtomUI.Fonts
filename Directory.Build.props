@@ -1,0 +1,12 @@
+<Project>
+  <PropertyGroup>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <LangVersion>latest</LangVersion>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+  <Import Project="build/Common.props" />
+  <Import Project="build/Version.props" />
+  <Import Project="build/Output.props" />
+  <Import Project="build/PackageMetaInfo.props" />
+</Project>
