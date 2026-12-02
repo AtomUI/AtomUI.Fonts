@@ -65,6 +65,12 @@ dotnet run --project gallery/FontsGallery.Desktop -f net10.0
 | [Engineering](docs/engineering.md) | Build, test, package validation, and release workflow. |
 | [Custom font library engineering standard](docs/custom-font-library-engineering.md) | Project structure and verification for new font libraries and families. |
 
+## Font acknowledgments
+
+We thank the font providers for making the original typefaces available.
+
+- **Alibaba (China) Co., Ltd.** — Alibaba Sans and Alibaba PuHuiTi 3.0. [Alibaba Fonts](https://fonts.alibabagroup.com/)
+
 ## Licensing
 
 The wrapper code is licensed under the LGPL 3.0 terms in the repository license. Font notices are maintained per family. Alibaba PuHuiTi 3.0 includes its original legal notice. The Alibaba Sans source notice records provenance, and its applicable original license is still under verification. [Code license](LICENSE) · [PuHuiTi legal notice](src/AtomUI.Fonts.AlibabaPuHuiTi/FONT-LICENSE.txt) · [Sans source notice](src/AtomUI.Fonts.AlibabaSans/FONT-NOTICE.txt)

@@ -65,6 +65,12 @@ dotnet run --project gallery/FontsGallery.Desktop -f net10.0
 | [工程维护](docs/engineering.md) | 构建、测试、包校验和发布流程。 |
 | [自定义字体库工程规范](docs/custom-font-library-engineering.md) | 新建字体库及新增字族时的组织和验证要求。 |
 
+## 字体致谢
+
+感谢以下字体提供方公开发布本项目收录的原始字体。
+
+- **阿里巴巴（中国）有限公司** — Alibaba Sans、阿里巴巴普惠体 3.0。 [阿里巴巴字体](https://fonts.alibabagroup.com/)
+
 ## 许可
 
 封装代码采用仓库许可证中的 LGPL 3.0 条款。字体声明按字族维护。普惠体 3.0 随包附带原始法律声明，Alibaba Sans 的来源已记录，适用的原始许可仍待核实。 [代码许可证](LICENSE) · [普惠体法律声明](src/AtomUI.Fonts.AlibabaPuHuiTi/FONT-LICENSE.txt) · [Alibaba Sans 来源说明](src/AtomUI.Fonts.AlibabaSans/FONT-NOTICE.txt)
