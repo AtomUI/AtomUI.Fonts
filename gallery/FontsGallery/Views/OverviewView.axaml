@@ -1,0 +1,112 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:atom="https://atomui.net"
+             xmlns:icons="https://atomui.net/icons/antdesign"
+             xmlns:views="using:FontsGallery.Views"
+             xmlns:vm="using:FontsGallery.ViewModels"
+             xmlns:model="using:FontsGallery.Models"
+             x:Class="FontsGallery.Views.OverviewView"
+             x:DataType="vm:OverviewViewModel">
+  <atom:ScrollViewer Name="OverviewScrollViewer" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" AllowAutoHide="False">
+    <StackPanel Classes="page" Spacing="22">
+      <Border CornerRadius="10" ClipToBounds="True">
+        <Image Name="GalleryBanner" Source="/Assets/atomui-fonts-banner.webp" Stretch="Uniform"
+               AutomationProperties.Name="AtomUI Fonts" />
+      </Border>
+      <Grid ColumnDefinitions="*,Auto" ColumnSpacing="14" VerticalAlignment="Center">
+        <TextBlock Classes="galleryText subtitle" Text="{Binding Text.OverviewDescription}" VerticalAlignment="Center" />
+        <atom:Button Grid.Column="1" ButtonType="Primary" Content="{Binding Text.BrowseCatalog}"
+                     Icon="{icons:AntDesignIconProvider Kind=ArrowRightOutlined}" Click="BrowseCatalog" />
+      </Grid>
+      <StackPanel Spacing="10">
+        <Grid ColumnDefinitions="*,Auto">
+          <TextBlock Classes="galleryText cardTitle" Text="{Binding Text.Featured}" />
+          <atom:Button Grid.Column="1" ButtonType="Link" Content="{Binding Text.ViewAll}" Click="BrowseCatalog" />
+        </Grid>
+        <ItemsControl ItemsSource="{Binding Featured}">
+          <ItemsControl.ItemsPanel><ItemsPanelTemplate><UniformGrid Columns="2" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="model:FontDescriptor">
+              <atom:Button Classes="featuredFont" Margin="0,0,10,0" Tag="{Binding}" Click="OpenFeaturedFont"
+                           HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch">
+                <Grid ColumnDefinitions="98,*,Auto" ColumnSpacing="12">
+                  <Border Classes="specimenBadge" Height="65">
+                    <TextBlock Classes="galleryText" Text="{Binding Specimen}" FontFamily="{Binding PreviewFamily}" FontSize="34"
+                               HorizontalAlignment="Center" VerticalAlignment="Center" />
+                  </Border>
+                  <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="4">
+                    <TextBlock Classes="galleryText" Text="{Binding FamilyName}" FontSize="16" FontWeight="SemiBold" TextWrapping="Wrap" />
+                    <TextBlock Classes="galleryText muted" Text="{Binding VariantSummary}" TextTrimming="CharacterEllipsis" />
+                  </StackPanel>
+                  <atom:IconPresenter Grid.Column="2" Icon="{icons:AntDesignIconProvider Kind=ArrowRightOutlined}"
+                                      Width="16" Height="16" VerticalAlignment="Center" />
+                </Grid>
+              </atom:Button>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+      </StackPanel>
+
+      <Border Classes="card">
+        <StackPanel Spacing="12">
+          <Grid ColumnDefinitions="*,Auto" ColumnSpacing="18">
+            <StackPanel Spacing="4">
+              <TextBlock Classes="galleryText cardTitle" Text="{Binding Text.QuickStart}" />
+              <TextBlock Classes="galleryText muted" Text="{Binding Text.InstallDescription}" TextWrapping="Wrap" />
+            </StackPanel>
+            <atom:Select Grid.Column="1" Name="InstallFontSelector" Classes="familyPicker" Width="225" OptionsSource="{x:Static views:FontFamilyOptions.All}"
+                           SelectedOption="{Binding InstallFont, Mode=TwoWay, Converter={x:Static views:FontFamilyOptions.Instance}}" PlaceholderText="{Binding Text.ChooseFont}"
+                           AutomationProperties.Name="{Binding Text.FamilyName}" />
+          </Grid>
+          <atom:TabControl>
+            <atom:TabItem Header=".NET CLI">
+              <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10" Margin="0,10,0,0">
+                <SelectableTextBlock Classes="galleryText code" Text="{Binding CliCommand}" TextWrapping="Wrap" />
+                <atom:Button Grid.Column="1" Tag="{Binding CliCommand}" Content="{Binding Text.Copy}" Click="CopyCommand" />
+              </Grid>
+            </atom:TabItem>
+            <atom:TabItem Header="PackageReference">
+              <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10" Margin="0,10,0,0">
+                <SelectableTextBlock Classes="galleryText code" Text="{Binding PackageReference}" TextWrapping="Wrap" />
+                <atom:Button Grid.Column="1" Tag="{Binding PackageReference}" Content="{Binding Text.Copy}" Click="CopyCommand" />
+              </Grid>
+            </atom:TabItem>
+            <atom:TabItem Header="{Binding Text.PackageManager}">
+              <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10" Margin="0,10,0,0">
+                <SelectableTextBlock Classes="galleryText code" Text="{Binding PackageManagerCommand}" TextWrapping="Wrap" />
+                <atom:Button Grid.Column="1" Tag="{Binding PackageManagerCommand}" Content="{Binding Text.Copy}" Click="CopyCommand" />
+              </Grid>
+            </atom:TabItem>
+          </atom:TabControl>
+          <atom:Button ButtonType="Link" Content="{Binding Text.RegisterAndUse}" HorizontalAlignment="Left" Click="ToggleSnippets" />
+          <StackPanel Name="RegistrationSnippets" IsVisible="False" Spacing="8">
+            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+              <SelectableTextBlock Classes="galleryText code" Text="{Binding RegistrationSnippet}" TextWrapping="Wrap" />
+              <atom:Button Grid.Column="1" Tag="{Binding RegistrationSnippet}" Content="{Binding Text.Copy}" Click="CopyCommand" />
+            </Grid>
+            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+              <SelectableTextBlock Classes="galleryText code" Text="{Binding AxamlSnippet}" TextWrapping="Wrap" />
+              <atom:Button Grid.Column="1" Tag="{Binding AxamlSnippet}" Content="{Binding Text.Copy}" Click="CopyCommand" />
+            </Grid>
+          </StackPanel>
+        </StackPanel>
+      </Border>
+
+      <StackPanel Spacing="12">
+        <TextBlock Classes="galleryText cardTitle" Text="{Binding Text.LearningResources}" />
+        <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
+          <Border Classes="card">
+            <atom:HyperLinkButton Content="{Binding Text.Manual}"
+                                  NavigateUri="https://www.atomui.net/manual/AtomUIProgrammingBible/6.0"
+                                  Icon="{icons:AntDesignIconProvider Kind=ReadOutlined}" />
+          </Border>
+          <Border Classes="card" Grid.Column="1">
+            <atom:HyperLinkButton Content="{Binding Text.ApiReference}"
+                                  NavigateUri="https://www.atomui.net/reference/AtomUIOSS/v6.0.1"
+                                  Icon="{icons:AntDesignIconProvider Kind=ApiOutlined}" />
+          </Border>
+        </Grid>
+      </StackPanel>
+    </StackPanel>
+  </atom:ScrollViewer>
+</UserControl>

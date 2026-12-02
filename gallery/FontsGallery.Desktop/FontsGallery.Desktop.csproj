@@ -1,0 +1,4 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup><OutputType>WinExe</OutputType><TargetFrameworks>$(FontsTargetFrameworks)</TargetFrameworks><IsPackable>false</IsPackable><AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault><ApplicationManifest>app.manifest</ApplicationManifest></PropertyGroup>
+  <ItemGroup><PackageReference Include="Avalonia.Desktop" /><ProjectReference Include="../FontsGallery/FontsGallery.csproj" /></ItemGroup>
+</Project>

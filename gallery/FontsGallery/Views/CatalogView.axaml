@@ -1,0 +1,76 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:atom="https://atomui.net"
+             xmlns:vm="using:FontsGallery.ViewModels"
+             xmlns:model="using:FontsGallery.Models"
+             x:Class="FontsGallery.Views.CatalogView"
+             x:DataType="vm:FontCatalogViewModel">
+  <atom:ScrollViewer Name="CatalogScrollViewer" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" AllowAutoHide="False">
+    <StackPanel Classes="page" Spacing="14">
+      <StackPanel Spacing="6" Margin="0,0,0,6">
+        <TextBlock Classes="galleryText pageTitle" Text="{Binding Text.Catalog}" />
+        <TextBlock Classes="galleryText subtitle" Text="{Binding Text.CatalogDescription}" />
+      </StackPanel>
+      <Border Classes="card">
+        <Grid ColumnDefinitions="*,175,145" ColumnSpacing="12">
+          <StackPanel Spacing="5">
+            <TextBlock Classes="galleryText label" Text="{Binding Text.Search}" />
+            <atom:TextBox Name="CatalogSearch" Text="{Binding Query, Mode=TwoWay}"
+                          PlaceholderText="{Binding Text.SearchPlaceholder}"
+                          AutomationProperties.Name="{Binding Text.Search}" />
+          </StackPanel>
+          <StackPanel Grid.Column="1" Spacing="5">
+            <TextBlock Classes="galleryText label" Text="{Binding Text.PrimaryWritingSystem}" />
+            <atom:ComboBox Name="WritingSystemSelector" ItemsSource="{Binding WritingSystems}"
+                           SelectedItem="{Binding WritingSystem, Mode=TwoWay}"
+                           AutomationProperties.Name="{Binding Text.PrimaryWritingSystem}" />
+          </StackPanel>
+          <StackPanel Grid.Column="2" Spacing="5">
+            <TextBlock Classes="galleryText label" Text="{Binding Text.Sort}" />
+            <atom:ComboBox Name="CatalogSort" ItemsSource="{Binding Orders}"
+                           SelectedItem="{Binding Order, Mode=TwoWay}"
+                           AutomationProperties.Name="{Binding Text.Sort}" />
+          </StackPanel>
+        </Grid>
+      </Border>
+      <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="10">
+        <TextBlock Classes="galleryText muted" Name="CatalogResultSummary" Text="{Binding ResultsSummary}" VerticalAlignment="Center" />
+        <atom:Button Grid.Column="1" ButtonType="Link" IsVisible="{Binding HasFilters}"
+                     Command="{Binding ClearFilters}" Content="{Binding Text.ClearFilters}" />
+        <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8" IsVisible="{Binding HasMultiplePages}">
+          <atom:Button Command="{Binding PreviousPage}" Content="{Binding Text.PreviousPage}" IsEnabled="{Binding CanGoBack}" />
+          <TextBlock Classes="galleryText muted" VerticalAlignment="Center" Text="{Binding PageSummary}" />
+          <atom:Button Command="{Binding NextPage}" Content="{Binding Text.NextPage}" IsEnabled="{Binding CanGoForward}" />
+        </StackPanel>
+      </Grid>
+      <Border Classes="card" IsVisible="{Binding IsEmpty}">
+        <TextBlock Classes="galleryText" Text="{Binding Text.EmptySearch}" HorizontalAlignment="Center" Margin="0,15" />
+      </Border>
+      <ItemsControl Name="CatalogResults" ItemsSource="{Binding Page}" IsVisible="{Binding HasResults}">
+        <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel ItemWidth="282" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+        <ItemsControl.ItemTemplate>
+          <DataTemplate x:DataType="model:FontDescriptor">
+            <Border Classes="card compact" Margin="0,0,12,12">
+              <Grid ColumnDefinitions="47,*" RowDefinitions="Auto,Auto" ColumnSpacing="10" RowSpacing="9">
+                <Border Classes="specimenBadge" Height="50">
+                  <TextBlock Classes="galleryText" HorizontalAlignment="Center" VerticalAlignment="Center"
+                             Text="{Binding Specimen}" FontFamily="{Binding PreviewFamily}" FontSize="23" />
+                </Border>
+                <StackPanel Grid.Column="1" Spacing="3" VerticalAlignment="Center">
+                  <TextBlock Classes="galleryText" Text="{Binding FamilyName}" FontWeight="SemiBold" TextWrapping="Wrap" />
+                  <TextBlock Classes="galleryText muted" Text="{Binding SourceVersion}" />
+                </StackPanel>
+                <StackPanel Grid.Row="1" Grid.ColumnSpan="2" Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right">
+                  <atom:Button ButtonType="Link" Tag="{Binding}" Click="OpenInformation"
+                               Content="{Binding $parent[UserControl].((vm:FontCatalogViewModel)DataContext).Text.Details}" />
+                  <atom:Button Tag="{Binding}" Click="OpenPreview"
+                               Content="{Binding $parent[UserControl].((vm:FontCatalogViewModel)DataContext).Text.OpenPreview}" />
+                </StackPanel>
+              </Grid>
+            </Border>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+    </StackPanel>
+  </atom:ScrollViewer>
+</UserControl>

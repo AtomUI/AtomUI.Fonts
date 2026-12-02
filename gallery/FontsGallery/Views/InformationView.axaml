@@ -1,0 +1,79 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:atom="https://atomui.net"
+             xmlns:views="using:FontsGallery.Views"
+             xmlns:vm="using:FontsGallery.ViewModels"
+             xmlns:model="using:FontsGallery.Models"
+             x:Class="FontsGallery.Views.InformationView"
+             x:DataType="vm:InformationViewModel">
+  <atom:ScrollViewer Name="InformationScrollViewer" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" AllowAutoHide="False">
+    <StackPanel Classes="page" Spacing="18">
+      <StackPanel Spacing="6">
+        <TextBlock Classes="galleryText pageTitle" Text="{Binding Text.Information}" />
+        <TextBlock Classes="galleryText subtitle" Text="{Binding Text.InformationDescription}" />
+      </StackPanel>
+      <StackPanel Orientation="Horizontal" Spacing="10">
+        <TextBlock Classes="galleryText label" Text="{Binding Text.FamilyName}" VerticalAlignment="Center" />
+        <atom:Select Name="InformationFontSelector" Classes="familyPicker" Width="245" OptionsSource="{x:Static views:FontFamilyOptions.All}"
+                       SelectedOption="{Binding SelectedFont, Mode=TwoWay, Converter={x:Static views:FontFamilyOptions.Instance}}" PlaceholderText="{Binding Text.ChooseFont}"
+                       AutomationProperties.Name="{Binding Text.FamilyName}" />
+      </StackPanel>
+      <Grid ColumnDefinitions="1.2*,*" ColumnSpacing="14">
+        <Border Classes="card" VerticalAlignment="Top">
+          <StackPanel Spacing="12">
+            <TextBlock Classes="galleryText cardTitle" Text="{Binding SelectedFont.FamilyName}" TextWrapping="Wrap" />
+            <StackPanel Spacing="4">
+              <TextBlock Classes="galleryText label" Text="NuGet ID" />
+              <SelectableTextBlock Classes="galleryText" Text="{Binding SelectedFont.PackageId}" TextWrapping="Wrap" />
+            </StackPanel>
+            <StackPanel Spacing="4">
+              <TextBlock Classes="galleryText label" Text="{Binding Text.FamilyUri}" />
+              <SelectableTextBlock Classes="galleryText code" Text="{Binding SelectedFont.FamilyUri}" TextWrapping="Wrap" />
+            </StackPanel>
+            <StackPanel Spacing="4">
+              <TextBlock Classes="galleryText label" Text="{Binding Text.SourceVersion}" />
+              <TextBlock Classes="galleryText" Text="{Binding SelectedFont.SourceVersion}" />
+            </StackPanel>
+            <StackPanel Spacing="4">
+              <TextBlock Classes="galleryText label" Text="{Binding Text.LicenseRecord}" />
+              <atom:Tag Text="{Binding Text.Recorded}" TagColor="Green" HorizontalAlignment="Left"
+                        IsVisible="{Binding SelectedFont.HasOriginalNotice}" />
+              <atom:Tag Text="{Binding Text.Unverified}" TagColor="Orange" HorizontalAlignment="Left"
+                        IsVisible="{Binding !SelectedFont.HasOriginalNotice}" />
+            </StackPanel>
+            <WrapPanel Orientation="Horizontal">
+              <atom:HyperLinkButton Content="{Binding Text.OfficialSource}" NavigateUri="{Binding SelectedFont.SourceUrl}" />
+              <atom:Button ButtonType="Link" Content="{Binding Text.PackagedNotice}" Click="ShowNotice" />
+              <atom:Button ButtonType="Link" Content="{Binding Text.OpenPreview}" Click="OpenPreview" />
+            </WrapPanel>
+          </StackPanel>
+        </Border>
+        <Border Grid.Column="1" Classes="card" VerticalAlignment="Top">
+          <StackPanel Spacing="10">
+            <TextBlock Classes="galleryText cardTitle" Text="{Binding Text.FaceTable}" />
+            <Grid ColumnDefinitions="*,65,80">
+              <TextBlock Classes="galleryText label" Text="{Binding Text.Style}" />
+              <TextBlock Grid.Column="1" Classes="galleryText label" Text="{Binding Text.Weight}" />
+              <TextBlock Grid.Column="2" Classes="galleryText label" Text="{Binding Text.Examples}" />
+            </Grid>
+            <ItemsControl ItemsSource="{Binding SelectedFont.Faces}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="model:FontFaceDescriptor">
+                  <Border BorderThickness="0,1,0,0" BorderBrush="{atom:SharedTokenResource ColorBorderSecondary}" Padding="0,5">
+                    <Grid ColumnDefinitions="*,65,80">
+                      <TextBlock Classes="galleryText" Text="{Binding Name}" VerticalAlignment="Center" />
+                      <TextBlock Classes="galleryText" Grid.Column="1" Text="{Binding Weight}" VerticalAlignment="Center" />
+                      <TextBlock Classes="galleryText" Grid.Column="2" FontSize="24" Text="{Binding $parent[UserControl].((vm:InformationViewModel)DataContext).SelectedFont.Specimen}"
+                                 FontFamily="{Binding $parent[UserControl].((vm:InformationViewModel)DataContext).SelectedFont.PreviewFamily}"
+                                 FontWeight="{Binding FontWeight}" />
+                    </Grid>
+                  </Border>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </StackPanel>
+        </Border>
+      </Grid>
+    </StackPanel>
+  </atom:ScrollViewer>
+</UserControl>

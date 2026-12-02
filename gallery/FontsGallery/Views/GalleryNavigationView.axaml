@@ -1,0 +1,4 @@
+<UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:atom="https://atomui.net" xmlns:nav="using:AtomUI.Toolkits.GalleryBase.Navigation" x:DataType="nav:GalleryNavigationViewModel"
+             x:Class="FontsGallery.Views.GalleryNavigationView">
+  <atom:NavMenu Name="NavigationMenu" Mode="Inline" SelectedItem="{Binding SelectedItem, Mode=TwoWay}" HorizontalAlignment="Stretch" Padding="0" IsItemBackgroundEnabled="False" atom:ScrollViewer.IsLiteMode="True" ScrollViewer.AllowAutoHide="True" />
+</UserControl>

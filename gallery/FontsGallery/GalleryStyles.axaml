@@ -1,0 +1,86 @@
+<Styles xmlns="https://github.com/avaloniaui" xmlns:atom="https://atomui.net"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:views="using:FontsGallery.Views">
+  <Style Selector="TextBlock.galleryText">
+    <Setter Property="Foreground" Value="{atom:SharedTokenResource ColorText}" />
+  </Style>
+  <Style Selector="SelectableTextBlock.galleryText">
+    <Setter Property="Foreground" Value="{atom:SharedTokenResource ColorText}" />
+  </Style>
+  <Style Selector="StackPanel.page">
+    <Setter Property="MaxWidth" Value="1040" />
+    <Setter Property="Margin" Value="32,26,28,36" />
+  </Style>
+  <Style Selector="TextBlock.pageTitle">
+    <Setter Property="FontSize" Value="34" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+    <Setter Property="TextWrapping" Value="Wrap" />
+  </Style>
+  <Style Selector="TextBlock.subtitle">
+    <Setter Property="FontSize" Value="14" />
+    <Setter Property="Foreground" Value="{atom:SharedTokenResource ColorTextSecondary}" />
+    <Setter Property="TextWrapping" Value="Wrap" />
+  </Style>
+  <Style Selector="TextBlock.cardTitle">
+    <Setter Property="FontSize" Value="18" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+    <Setter Property="TextWrapping" Value="Wrap" />
+  </Style>
+  <Style Selector="TextBlock.label">
+    <Setter Property="FontSize" Value="12" />
+    <Setter Property="FontWeight" Value="Medium" />
+    <Setter Property="Foreground" Value="{atom:SharedTokenResource ColorTextSecondary}" />
+  </Style>
+  <Style Selector="TextBlock.muted">
+    <Setter Property="Foreground" Value="{atom:SharedTokenResource ColorTextSecondary}" />
+    <Setter Property="FontSize" Value="12" />
+  </Style>
+  <Style Selector="Border.card">
+    <Setter Property="Padding" Value="18" />
+    <Setter Property="CornerRadius" Value="9" />
+    <Setter Property="Background" Value="{atom:SharedTokenResource ColorBgContainer}" />
+    <Setter Property="BorderBrush" Value="{atom:SharedTokenResource ColorBorderSecondary}" />
+    <Setter Property="BorderThickness" Value="1" />
+  </Style>
+  <Style Selector="Border.card.compact">
+    <Setter Property="Padding" Value="13" />
+  </Style>
+  <Style Selector="Border.specimenBadge, Border.vision">
+    <Setter Property="Background" Value="{atom:SharedTokenResource ColorPrimaryBg}" />
+    <Setter Property="CornerRadius" Value="6" />
+  </Style>
+  <Style Selector="Border.specimenBadge TextBlock">
+    <Setter Property="Foreground" Value="{atom:SharedTokenResource ColorPrimaryText}" />
+  </Style>
+  <Style Selector="Border.identityLogo, Border.mission">
+    <Setter Property="Background" Value="{atom:SharedTokenResource ColorFillQuaternary}" />
+    <Setter Property="CornerRadius" Value="6" />
+  </Style>
+  <Style Selector="Border.identityLogo">
+    <Setter Property="MinHeight" Value="82" />
+  </Style>
+  <Style Selector="Border.vision, Border.mission">
+    <Setter Property="Padding" Value="10,7" />
+  </Style>
+  <Style Selector="atom|Button.featuredFont">
+    <Setter Property="Height" Value="86" />
+    <Setter Property="Padding" Value="8" />
+  </Style>
+  <Style Selector="atom|Button.qrCard">
+    <Setter Property="Height" Value="152" />
+    <Setter Property="Padding" Value="8" />
+  </Style>
+  <Style Selector="atom|Select.familyPicker">
+    <Setter Property="IsFilterEnabled" Value="True" />
+    <Setter Property="DisplayPageSize" Value="10" />
+    <Setter Property="Filter" Value="{x:Static views:FontFamilyOptions.Instance}" />
+    <Setter Property="FilterValueSelector" Value="{x:Static views:FontFamilyOptions.SearchValue}" />
+  </Style>
+  <Style Selector="SelectableTextBlock.code">
+    <Setter Property="FontFamily" Value="Menlo,Consolas,monospace" />
+    <Setter Property="FontSize" Value="12" />
+    <Setter Property="LineHeight" Value="20" />
+    <Setter Property="Padding" Value="11" />
+    <Setter Property="Background" Value="{atom:SharedTokenResource ColorFillQuaternary}" />
+  </Style>
+</Styles>

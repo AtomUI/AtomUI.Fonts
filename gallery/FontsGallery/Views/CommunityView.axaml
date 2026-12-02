@@ -1,0 +1,118 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:atom="https://atomui.net"
+             xmlns:icons="https://atomui.net/icons/antdesign"
+             xmlns:vm="using:FontsGallery.ViewModels"
+             x:Class="FontsGallery.Views.CommunityView"
+             x:DataType="vm:CommunityViewModel">
+  <UserControl.Resources>
+    <ResourceDictionary>
+      <ResourceDictionary.ThemeDictionaries>
+        <ResourceDictionary x:Key="Light">
+          <x:String x:Key="CommunityAtomLogo">/Assets/atom-innovation-logo.svg</x:String>
+          <x:String x:Key="CommunityIncubationLogo">/Assets/TLAIC.svg</x:String>
+        </ResourceDictionary>
+        <ResourceDictionary x:Key="Dark">
+          <x:String x:Key="CommunityAtomLogo">/Assets/atom-innovation-logo-white.svg</x:String>
+          <x:String x:Key="CommunityIncubationLogo">/Assets/TLAIC-white.svg</x:String>
+        </ResourceDictionary>
+      </ResourceDictionary.ThemeDictionaries>
+    </ResourceDictionary>
+  </UserControl.Resources>
+  <atom:ScrollViewer Name="CommunityScrollViewer" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" AllowAutoHide="False">
+    <StackPanel Classes="page" Spacing="16">
+      <Grid ColumnDefinitions="*,Auto" ColumnSpacing="16">
+        <StackPanel Spacing="6">
+          <TextBlock Classes="galleryText pageTitle" Text="{Binding Text.Community}" />
+          <TextBlock Classes="galleryText subtitle" Text="{Binding Text.CommunityDescription}" />
+        </StackPanel>
+        <atom:HyperLinkButton Grid.Column="1" Content="{Binding Text.FontFeedback}"
+                              Icon="{icons:AntDesignIconProvider Kind=GithubOutlined}"
+                              NavigateUri="https://github.com/AtomUI/AtomUI.Fonts/issues" VerticalAlignment="Center" />
+      </Grid>
+      <Border Classes="card">
+        <Grid ColumnDefinitions="185,*" ColumnSpacing="22">
+          <Border Classes="identityLogo">
+            <Svg Width="162" Path="{DynamicResource CommunityAtomLogo}" VerticalAlignment="Center" HorizontalAlignment="Center" />
+          </Border>
+          <StackPanel Grid.Column="1" Spacing="10">
+            <TextBlock Classes="galleryText cardTitle" Text="{Binding Text.About}" />
+            <Border Classes="vision">
+              <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10">
+                <TextBlock Classes="galleryText" FontWeight="SemiBold" Text="{Binding Text.Vision}" />
+                <TextBlock Classes="galleryText" Grid.Column="1" Text="{Binding Text.VisionText}" TextWrapping="Wrap" />
+              </Grid>
+            </Border>
+            <Border Classes="mission">
+              <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10">
+                <TextBlock Classes="galleryText" FontWeight="SemiBold" Text="{Binding Text.Mission}" />
+                <TextBlock Classes="galleryText" Grid.Column="1" Text="{Binding Text.MissionText}" TextWrapping="Wrap" />
+              </Grid>
+            </Border>
+            <WrapPanel Orientation="Horizontal">
+              <atom:HyperLinkButton Content="{Binding Text.Website}" NavigateUri="https://www.atomui.net"
+                                    Icon="{icons:AntDesignIconProvider Kind=GlobalOutlined}" />
+              <atom:HyperLinkButton Content="GitHub" NavigateUri="https://github.com/chinware/atomui"
+                                    Icon="{icons:AntDesignIconProvider Kind=GithubOutlined}" />
+              <atom:HyperLinkButton Content="Gitee" NavigateUri="https://gitee.com/chinware/atomui"
+                                    Icon="{icons:AntDesignIconProvider Kind=GiteeOutlined}" />
+            </WrapPanel>
+          </StackPanel>
+        </Grid>
+      </Border>
+      <Border Classes="card">
+        <Grid ColumnDefinitions="185,*" ColumnSpacing="22">
+          <Border Classes="identityLogo">
+            <Svg Width="162" Path="{DynamicResource CommunityIncubationLogo}" VerticalAlignment="Center" HorizontalAlignment="Center" />
+          </Border>
+          <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="7">
+            <TextBlock Classes="galleryText cardTitle" Text="{Binding Text.Incubation}" />
+            <TextBlock Classes="galleryText subtitle" Text="{Binding Text.IncubationDescription}" />
+          </StackPanel>
+        </Grid>
+      </Border>
+      <Grid ColumnDefinitions="*,Auto">
+        <TextBlock Classes="galleryText cardTitle" Text="{Binding Text.CommunityChannels}" />
+        <TextBlock Grid.Column="1" Classes="galleryText muted" Text="{Binding Text.QrHint}" VerticalAlignment="Center" />
+      </Grid>
+      <Grid ColumnDefinitions="*,*,*,*" ColumnSpacing="12">
+        <atom:Button Name="WeChatPressChannel" Grid.Column="0" Classes="qrCard" Tag="{Binding #WeChatPressImage.Source}"
+                     AutomationProperties.Name="{Binding Text.WeChatOfficial}" HorizontalAlignment="Stretch" Click="ShowQr">
+          <StackPanel Spacing="9" HorizontalAlignment="Center">
+            <Border Background="White" CornerRadius="6" Padding="5" HorizontalAlignment="Center">
+              <Image Name="WeChatPressImage" Source="/Assets/qinware-wechatpress.png" Width="95" Height="95" Stretch="Uniform" />
+            </Border>
+            <TextBlock Classes="galleryText" Text="{Binding Text.WeChatOfficial}" FontWeight="SemiBold" TextWrapping="Wrap" TextAlignment="Center" />
+          </StackPanel>
+        </atom:Button>
+        <atom:Button Name="TelegramChannel" Grid.Column="1" Classes="qrCard" Tag="{Binding #TelegramImage.Source}"
+                     AutomationProperties.Name="Telegram" HorizontalAlignment="Stretch" Click="ShowQr">
+          <StackPanel Spacing="9" HorizontalAlignment="Center">
+            <Border Background="White" CornerRadius="6" Padding="5" HorizontalAlignment="Center">
+              <Image Name="TelegramImage" Source="/Assets/atomui-telegram.png" Width="95" Height="95" Stretch="Uniform" />
+            </Border>
+            <TextBlock Classes="galleryText" Text="Telegram" FontWeight="SemiBold" TextWrapping="Wrap" TextAlignment="Center" />
+          </StackPanel>
+        </atom:Button>
+        <atom:Button Name="WeChatChannel" Grid.Column="2" Classes="qrCard" Tag="{Binding #WeChatImage.Source}"
+                     AutomationProperties.Name="{Binding Text.WeChatGroup}" HorizontalAlignment="Stretch" Click="ShowQr">
+          <StackPanel Spacing="9" HorizontalAlignment="Center">
+            <Border Background="White" CornerRadius="6" Padding="5" HorizontalAlignment="Center">
+              <Image Name="WeChatImage" Source="/Assets/atomui-wechat.png" Width="95" Height="95" Stretch="Uniform" />
+            </Border>
+            <TextBlock Classes="galleryText" Text="{Binding Text.WeChatGroup}" FontWeight="SemiBold" TextWrapping="Wrap" TextAlignment="Center" />
+          </StackPanel>
+        </atom:Button>
+        <atom:Button Name="QqChannel" Grid.Column="3" Classes="qrCard" Tag="{Binding #QqImage.Source}"
+                     AutomationProperties.Name="{Binding Text.QQGroup}" HorizontalAlignment="Stretch" Click="ShowQr">
+          <StackPanel Spacing="9" HorizontalAlignment="Center">
+            <Border Background="White" CornerRadius="6" Padding="5" HorizontalAlignment="Center">
+              <Image Name="QqImage" Source="/Assets/atomui-qq.png" Width="95" Height="95" Stretch="Uniform" />
+            </Border>
+            <TextBlock Classes="galleryText" Text="{Binding Text.QQGroup}" FontWeight="SemiBold" TextWrapping="Wrap" TextAlignment="Center" />
+          </StackPanel>
+        </atom:Button>
+      </Grid>
+    </StackPanel>
+  </atom:ScrollViewer>
+</UserControl>

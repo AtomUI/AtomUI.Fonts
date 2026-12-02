@@ -1,0 +1,70 @@
+<atom:Window xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:atom="https://atomui.net"
+             xmlns:theme="using:AtomUI.Theme"
+             xmlns:views="using:FontsGallery.Views"
+             x:Class="FontsGallery.Views.FontsWindow"
+             Title="AtomUI Fonts"
+             Width="1280" Height="860" MinWidth="1040" MinHeight="720"
+             WindowStartupLocation="CenterScreen">
+  <atom:Window.Resources>
+    <atom:Menu x:Key="GalleryMenu" x:DataType="views:FontsWindow">
+      <atom:MenuItem Header="{Binding MenuText.Settings}">
+        <atom:MenuItem Header="{Binding MenuText.WindowOptions}">
+          <atom:MenuItem Header="{Binding MenuText.EnableFullScreen}" ToggleType="CheckBox"
+                         IsChecked="{Binding IsFullScreenCaptionButtonVisible, Mode=TwoWay}" />
+          <atom:MenuItem Header="{Binding MenuText.EnablePin}" ToggleType="CheckBox"
+                         IsChecked="{Binding IsPinCaptionButtonVisible, Mode=TwoWay}" />
+          <atom:MenuItem Header="{Binding MenuText.EnableMinimize}" ToggleType="CheckBox"
+                         IsChecked="{Binding IsMinimizeCaptionButtonVisible, Mode=TwoWay}" />
+          <atom:MenuItem Header="{Binding MenuText.EnableMaximize}" ToggleType="CheckBox"
+                         IsChecked="{Binding IsMaximizeCaptionButtonVisible, Mode=TwoWay}" />
+          <atom:MenuItem Header="{Binding MenuText.EnableMove}" ToggleType="CheckBox"
+                         IsChecked="{Binding IsMoveEnabled, Mode=TwoWay}" />
+          <atom:MenuItem Header="{Binding MenuText.EnableResize}" ToggleType="CheckBox"
+                         IsChecked="{Binding CanResize, Mode=TwoWay}" />
+        </atom:MenuItem>
+      </atom:MenuItem>
+      <atom:MenuItem Header="{Binding MenuText.Theme}">
+        <atom:MenuItem Header="{Binding MenuText.Appearance}">
+          <atom:MenuItem Header="{Binding MenuText.LightMode}" ToggleType="Radio" GroupName="ThemeAppearance"
+                         IsChecked="{Binding Workspace.IsLightAppearanceMode, Mode=OneWay}"
+                         Command="{Binding Workspace.SetAppearanceModeCommand}"
+                         CommandParameter="{x:Static theme:ThemePreference.Light}" />
+          <atom:MenuItem Header="{Binding MenuText.DarkMode}" ToggleType="Radio" GroupName="ThemeAppearance"
+                         IsChecked="{Binding Workspace.IsDarkAppearanceMode, Mode=OneWay}"
+                         Command="{Binding Workspace.SetAppearanceModeCommand}"
+                         CommandParameter="{x:Static theme:ThemePreference.Dark}" />
+          <atom:MenuItem Header="{Binding MenuText.FollowSystem}" ToggleType="Radio" GroupName="ThemeAppearance"
+                         IsChecked="{Binding Workspace.IsSystemAppearanceMode, Mode=OneWay}"
+                         Command="{Binding Workspace.SetAppearanceModeCommand}"
+                         CommandParameter="{x:Static theme:ThemePreference.System}" />
+        </atom:MenuItem>
+        <atom:MenuItem Header="{Binding MenuText.CompactMode}" ToggleType="CheckBox"
+                       Tag="{x:Static views:WindowMenuOption.Compact}" Click="HandleTitleBarOption" />
+        <atom:MenuSeparator />
+        <atom:MenuItem Header="{Binding MenuText.EnableMotion}" ToggleType="CheckBox" IsChecked="True"
+                       Tag="{x:Static views:WindowMenuOption.Motion}" Click="HandleTitleBarOption" />
+        <atom:MenuItem Header="{Binding MenuText.EnableInteractionFeedback}" ToggleType="CheckBox" IsChecked="True"
+                       Tag="{x:Static views:WindowMenuOption.InteractionFeedback}" Click="HandleTitleBarOption" />
+      </atom:MenuItem>
+      <atom:MenuItem Header="{Binding MenuText.Language}">
+        <atom:MenuItem Header="简体中文" ToggleType="Radio" GroupName="GalleryLanguage"
+                       IsChecked="{Binding Workspace.IsZhCN, Mode=OneWay}"
+                       Command="{Binding Workspace.SwitchToZhCNCommand}" />
+        <atom:MenuItem Header="English" ToggleType="Radio" GroupName="GalleryLanguage"
+                       IsChecked="{Binding Workspace.IsEnUS, Mode=OneWay}"
+                       Command="{Binding Workspace.SwitchToEnUSCommand}" />
+      </atom:MenuItem>
+      <atom:MenuItem Header="{Binding MenuText.LayoutDirection}">
+        <atom:MenuItem Header="{Binding MenuText.FollowLanguage}" ToggleType="Radio" GroupName="LayoutDirection"
+                       IsChecked="True" Tag="{x:Static views:WindowMenuOption.FollowLanguage}" Click="HandleTitleBarOption" />
+        <atom:MenuItem Header="{Binding MenuText.LeftToRight}" ToggleType="Radio" GroupName="LayoutDirection"
+                       Tag="{x:Static views:WindowMenuOption.LeftToRight}" Click="HandleTitleBarOption" />
+        <atom:MenuItem Header="{Binding MenuText.RightToLeft}" ToggleType="Radio" GroupName="LayoutDirection"
+                       Tag="{x:Static views:WindowMenuOption.RightToLeft}" Click="HandleTitleBarOption" />
+      </atom:MenuItem>
+    </atom:Menu>
+  </atom:Window.Resources>
+  <Grid Name="ShellHost" />
+</atom:Window>
