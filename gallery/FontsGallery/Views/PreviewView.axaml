@@ -65,26 +65,27 @@
             <TextBlock Classes="galleryText cardTitle" Text="{Binding Text.Typesetting}" />
             <StackPanel Spacing="5">
               <TextBlock Classes="galleryText label" Text="{Binding Text.FamilyName}" />
-              <atom:Select Name="FontSelector" Classes="familyPicker" OptionsSource="{x:Static views:FontFamilyOptions.All}"
+              <atom:Select Name="FontSelector" Classes="familyPicker" HorizontalAlignment="Stretch"
+                             OptionsSource="{x:Static views:FontFamilyOptions.All}"
                              SelectedOption="{Binding Preview.SelectedFont, Mode=TwoWay, Converter={x:Static views:FontFamilyOptions.Instance}}"
                              PlaceholderText="{Binding Text.ChooseFont}" AutomationProperties.Name="{Binding Text.FamilyName}" />
             </StackPanel>
             <StackPanel Spacing="5">
               <TextBlock Classes="galleryText label" Text="{Binding Text.Face}" />
-              <atom:ComboBox Name="WeightSelector" ItemsSource="{Binding Preview.AvailableFaces}"
+              <atom:ComboBox Name="WeightSelector" HorizontalAlignment="Stretch" ItemsSource="{Binding Preview.AvailableFaces}"
                              SelectedItem="{Binding Preview.SelectedFace, Mode=TwoWay}" AutomationProperties.Name="{Binding Text.Face}" />
             </StackPanel>
-            <Grid ColumnDefinitions="*,*" ColumnSpacing="8">
-              <StackPanel Spacing="5">
-                <TextBlock Classes="galleryText label" Text="{Binding Text.Size}" />
-                <atom:NumericUpDown Name="FontSizeInput" Value="{Binding Preview.PreviewFontSize, Mode=TwoWay}"
-                                    Minimum="12" Maximum="96" Increment="2" FormatString="0" />
-              </StackPanel>
-              <StackPanel Grid.Column="1" Spacing="5">
-                <TextBlock Classes="galleryText label" Text="{Binding Text.LineHeight}" />
-                <atom:NumericUpDown Name="LineHeightInput" Value="{Binding Preview.PreviewLineHeight, Mode=TwoWay}"
-                                    Minimum="16" Maximum="160" Increment="2" FormatString="0" />
-              </StackPanel>
+            <Grid RowDefinitions="Auto,Auto" ColumnDefinitions="*,84" RowSpacing="8" ColumnSpacing="12">
+              <TextBlock Classes="galleryText label" Text="{Binding Text.Size}" VerticalAlignment="Center" />
+              <atom:NumericUpDown Name="FontSizeInput" Grid.Column="1" HorizontalAlignment="Stretch"
+                                  Value="{Binding Preview.PreviewFontSize, Mode=TwoWay}"
+                                  Minimum="12" Maximum="96" Increment="2" FormatString="0"
+                                  AutomationProperties.Name="{Binding Text.Size}" />
+              <TextBlock Grid.Row="1" Classes="galleryText label" Text="{Binding Text.LineHeight}" VerticalAlignment="Center" />
+              <atom:NumericUpDown Name="LineHeightInput" Grid.Row="1" Grid.Column="1" HorizontalAlignment="Stretch"
+                                  Value="{Binding Preview.PreviewLineHeight, Mode=TwoWay}"
+                                  Minimum="16" Maximum="160" Increment="2" FormatString="0"
+                                  AutomationProperties.Name="{Binding Text.LineHeight}" />
             </Grid>
             <Grid ColumnDefinitions="*,Auto">
               <atom:Button ButtonType="Link" HorizontalAlignment="Left" Content="{Binding Text.Details}" Click="OpenInformation" />
