@@ -70,3 +70,8 @@ python3 scripts/release/verify_candidate_consumption.py "$candidate_dir" \
 
 发布阶段复核构建阶段保存的同一份候选包、校验和及消费证据。共享依赖与字族包同批时，验证实际组合并先确认公共源
 可恢复所需共享版本，再上传依赖它的字族包。上传结果逐包记录，出现失败或结果不明时停止本批次的后续上传。
+
+上传使用 NuGet 可信发布。NuGet 策略绑定 `AtomUI/AtomUI.Fonts` 仓库的 `release-fonts.yml` 和
+`production` 环境，包所有者为 `chinware`。GitHub 的 `production` 环境接受 `release/6.0` 分支。
+策略使用 `AtomUI.Fonts.*` 覆盖本仓字族包和共享包。只有发布作业可请求 GitHub OIDC，并在复核候选包后换取用于本次上传的短期凭据。
+[NuGet 可信发布](https://learn.microsoft.com/en-us/nuget/nuget-org/trusted-publishing)
