@@ -1,0 +1,72 @@
+# AtomUI.Fonts 工程维护
+
+本页说明当前仓库的构建、验证和发布入口。跨字族工程实施见[自定义字体库工程规范](custom-font-library-engineering.md)，
+公共契约见上游 AtomUI 仓库的《AtomUI 字体扩展规范》。
+
+## 配置来源
+
+| 内容 | 维护入口 |
+|---|---|
+| SDK | [global.json](../global.json) |
+| 字族包版本、共享包版本、Avalonia 编译和依赖下界 | [Version.props](../build/Version.props) |
+| Debug 与 Release 目标框架 | [Common.props](../build/Common.props) |
+| 源码项目的共用打包配置 | [src/Directory.Build.props](../src/Directory.Build.props) 和 [FontPackage.props](../build/FontPackage.props) |
+| 外部包依赖 | [Directory.Packages.props](../Directory.Packages.props) |
+| 包路径、源码清单、共享依赖和代表字符 | [发布清单](../scripts/release/packages.json) |
+
+字族包取 `FontsVersion`，共享包取 `FontsSharedVersion`。实际字体的原始版本、字面和许可来自各自的
+`font-manifest.json` 与随包声明。Debug 使用开发目标框架，Release 覆盖 `Common.props` 中的全部发布框架。
+
+## 本地构建与验证
+
+从仓库根目录执行。Release 构建后复用同一份产物运行测试。
+
+```sh
+python3 scripts/release/validate_nupkg.py --sources-only
+python3 -m unittest discover -s scripts/release/tests -v
+dotnet build AtomUI.Fonts.slnx -c Release
+dotnet test AtomUI.Fonts.slnx -c Release --no-build --no-restore
+```
+
+源码校验检查清单、字体实际元数据、哈希及随包文档。字体契约测试检查真实 Skia 解析、注册生命周期、公开 API 和
+程序集依赖，Gallery 测试覆盖预览状态与目录。需要视觉验收时，将结论记录在对应任务的交付记录，媒体和临时驱动放在
+仓库外。 [字体契约测试](../tests/AtomUI.Fonts.Tests/FontContractTests.cs) · [Gallery 测试](../tests/FontsGallery.Tests/PreviewTests.cs) · [跨平台 CI](../.github/workflows/ci.yml)
+
+## 新增或更新字族
+
+依[自定义字体库工程规范](custom-font-library-engineering.md)录入字体资产。新增字族时加入解决方案，更新发布清单，
+为真实字体探针登记代表字符，并接入适用的契约测试和 Gallery 目录。Gallery 的字族注册由其 Desktop 宿主完成。
+[解决方案](../AtomUI.Fonts.slnx) · [字体目录](../gallery/FontsGallery/Models/FontCatalog.cs) · [Desktop 启动入口](../gallery/FontsGallery.Desktop/Program.cs)
+
+## 候选包检查
+
+Release 构建完成后，在本次验证专用的输出目录对选中项目各打包一次。以下示例验证共享包与普惠体组合，运行前将
+`host_rid` 设为当前宿主的运行时标识符，例如 `osx-arm64`。
+
+```sh
+mkdir -p .artifacts/Nuget
+candidate_dir="$(mktemp -d .artifacts/Nuget/candidate.XXXXXX)"
+package_ids='AtomUI.Fonts.Shared,AtomUI.Fonts.AlibabaPuHuiTi'
+font_version="$(dotnet msbuild src/AtomUI.Fonts.AlibabaPuHuiTi/AtomUI.Fonts.AlibabaPuHuiTi.csproj -getProperty:FontsVersion -nologo)"
+
+dotnet pack src/AtomUI.Fonts.Shared/AtomUI.Fonts.Shared.csproj -c Release --no-build --no-restore -o "$candidate_dir"
+dotnet pack src/AtomUI.Fonts.AlibabaPuHuiTi/AtomUI.Fonts.AlibabaPuHuiTi.csproj -c Release --no-build --no-restore -o "$candidate_dir"
+
+python3 scripts/release/validate_nupkg.py "$candidate_dir" \
+  --expected-version "$font_version" --packages "$package_ids" --write-checksums
+python3 scripts/release/verify_candidate_consumption.py "$candidate_dir" \
+  --packages "$package_ids" --rid "$host_rid"
+```
+
+包校验按版本、布局、目标框架、依赖和原始字节检查候选包。消费探针从候选目录恢复 NuGet，并在实际产物上验证
+普通发布和 NativeAOT 下的字体解析。对应包、`SHA256SUMS` 和 `consumer-verification.json` 一起作为验收证据。
+共享包版本由工具从 `FontsSharedVersion` 取得。 [包校验工具](../scripts/release/validate_nupkg.py) · [消费探针](../scripts/release/verify_candidate_consumption.py)
+
+## 正式发布
+
+发布由手动 [Font package release 工作流](../.github/workflows/release-fonts.yml) 执行。填写经过评审的完整
+`SourceRef`，可用 `Packages` 缩小范围。 `PublishToNuget` 默认为 `false`，用于构建和校验候选包。正式候选通过
+`--expected-commit` 核对来源。发布解析器根据公共源版本、选包及字族许可状态决定发布清单。 [发布解析器](../scripts/release/resolve_release_version.py)
+
+发布阶段复核构建阶段保存的同一份候选包、校验和及消费证据。共享依赖与字族包同批时，验证实际组合并先确认公共源
+可恢复所需共享版本，再上传依赖它的字族包。上传结果逐包记录，出现失败或结果不明时停止本批次的后续上传。
