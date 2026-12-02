@@ -18,8 +18,16 @@ dotnet add package AtomUI.Fonts.AlibabaPuHuiTi
 |---|---|---|
 | `AtomUI.Fonts.AlibabaSans` | `WithAlibabaSansFont()` | `fonts:AlibabaSans#Alibaba Sans` |
 | `AtomUI.Fonts.AlibabaPuHuiTi` | `WithAlibabaPuHuiTiFont()` | `fonts:AlibabaPuHuiTi#Alibaba PuHuiTi 3.0` |
+| `AtomUI.Fonts.Inter` | `WithAtomUIInterFont()` | `fonts:AtomUIInter#Inter` |
+| `AtomUI.Fonts.JetBrainsMono` | `WithJetBrainsMonoFont()` | `fonts:JetBrainsMono#JetBrains Mono` |
 
-实际收录的字重、原始版本和许可来源见字族清单。 [Alibaba Sans 字体清单](../src/AtomUI.Fonts.AlibabaSans/font-manifest.json) · [Alibaba PuHuiTi 字体清单](../src/AtomUI.Fonts.AlibabaPuHuiTi/font-manifest.json)
+实际收录的字面、原始版本和许可来源见字族清单。 [Alibaba Sans 字体清单](../src/AtomUI.Fonts.AlibabaSans/font-manifest.json) · [Alibaba PuHuiTi 字体清单](../src/AtomUI.Fonts.AlibabaPuHuiTi/font-manifest.json) · [Inter 字体清单](../src/AtomUI.Fonts.Inter/font-manifest.json) · [JetBrains Mono 字体清单](../src/AtomUI.Fonts.JetBrainsMono/font-manifest.json)
+
+从 `AtomUI.Fonts.Inter` 6.x 升级时，将 `IAtomUIBuilder` 上的 `UseAtomUIInterFont()` 移到 `AppBuilder` 链，
+在 `UseAtomUI` 前调用 `WithAtomUIInterFont()`。原有的字族 URI 可继续使用。 [Inter 包说明](../src/AtomUI.Fonts.Inter/README.nuget.md)
+
+从 `AtomUI.Fonts.JetBrainsMono` 6.x 升级时，在 `AppBuilder` 链上调用 `WithJetBrainsMonoFont()`，放在 `UseAtomUI` 前，
+并移除原 `IAtomUIBuilder` 回调中的 `UseJetBrainsMonoFont()`。原有的字族 URI 可继续使用。 [JetBrains Mono 包说明](../src/AtomUI.Fonts.JetBrainsMono/README.nuget.md)
 
 ## 在 Avalonia 应用中注册
 
@@ -68,7 +76,7 @@ AppBuilder.Configure<App>()
 
 ## 运行 Fonts Gallery
 
-在仓库根目录执行以下命令。用字体目录查找字族，进入预览调整文字、字号和实际字重，在字体信息中查看字族 URI、
+在仓库根目录执行以下命令。用字体目录查找字族，进入预览调整文字、字号和字面，在字体信息中查看字族 URI、
 原始版本和随包声明。预览的缺字提示以原始字体为准，屏幕渲染可能使用系统回退字体。
 
 ```sh

@@ -19,7 +19,14 @@ def read_font_metadata(data):
         tables[tag] = (offset, length)
     if b"fvar" in tables:
         raise ValueError("Variable fonts are not supported")
-    weight = struct.unpack_from(">H", data, tables[b"OS/2"][0] + 4)[0]
+    os2, os2_length = tables[b"OS/2"]
+    if os2_length < 64:
+        raise ValueError("OS/2 table is missing font style metadata")
+    weight = struct.unpack_from(">H", data, os2 + 4)[0]
+    selection = struct.unpack_from(">H", data, os2 + 62)[0]
+    if selection & (1 << 9):
+        raise ValueError("Oblique fonts are not supported")
+    style = "Italic" if selection & 1 else "Normal"
     offset, _ = tables[b"name"]
     _, count, storage = struct.unpack_from(">HHH", data, offset)
     names = {}
@@ -29,7 +36,7 @@ def read_font_metadata(data):
             continue
         raw = data[offset + storage + begin:offset + storage + begin + size]
         names.setdefault(name_id, set()).add(raw.decode("utf-16-be"))
-    return {"weight": weight, "familyNames": names.get(16, set()) | names.get(1, set()),
+    return {"weight": weight, "style": style, "familyNames": names.get(16) or names.get(1, set()),
             "versions": names.get(5, set())}
 
 
@@ -41,6 +48,7 @@ def validate_source_manifest(path):
     if not faces or len({face["file"] for face in faces}) != len(faces):
         raise ValueError("Font manifest must contain distinct original files")
     declared = set()
+    variants = set()
     payloads = []
     for face in faces:
         relative = PurePosixPath(face["file"])
@@ -53,8 +61,12 @@ def validate_source_manifest(path):
         if hashlib.sha256(data).hexdigest() != face["sha256"]:
             raise ValueError(f"Font hash mismatch: {asset.name}")
         metadata = read_font_metadata(data)
-        if metadata["weight"] != face["weight"] or face["style"] != "Normal":
+        variant = (metadata["weight"], metadata["style"])
+        if variant != (face["weight"], face["style"]):
             raise ValueError(f"Original font variant mismatch: {asset.name}")
+        if variant in variants:
+            raise ValueError(f"Duplicate font weight and style: {asset.name}")
+        variants.add(variant)
         if manifest["familyName"] not in metadata["familyNames"] or manifest["sourceVersion"] not in metadata["versions"]:
             raise ValueError(f"Original font family/version mismatch: {asset.name}")
         declared.add(asset.resolve())

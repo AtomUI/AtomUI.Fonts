@@ -6,8 +6,11 @@
     <PackageReference Include="xunit.runner.visualstudio" PrivateAssets="all" />
     <PackageReference Include="Avalonia.Headless" />
     <PackageReference Include="Avalonia.Skia" />
+    <PackageReference Include="Avalonia.Fonts.Inter" />
     <ProjectReference Include="../../src/AtomUI.Fonts.AlibabaSans/AtomUI.Fonts.AlibabaSans.csproj" />
     <ProjectReference Include="../../src/AtomUI.Fonts.AlibabaPuHuiTi/AtomUI.Fonts.AlibabaPuHuiTi.csproj" />
+    <ProjectReference Include="../../src/AtomUI.Fonts.Inter/AtomUI.Fonts.Inter.csproj" />
+    <ProjectReference Include="../../src/AtomUI.Fonts.JetBrainsMono/AtomUI.Fonts.JetBrainsMono.csproj" />
     <!-- The contract tests compare the embedded faces against each package's manifest. -->
     <None Include="../../src/**/font-manifest.json" Link="Manifests/%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../../scripts/release/packages.json" Link="release-packages.json" CopyToOutputDirectory="PreserveNewest" />

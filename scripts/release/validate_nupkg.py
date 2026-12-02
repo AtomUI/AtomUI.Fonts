@@ -120,7 +120,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("directory", nargs="?", type=Path)
     parser.add_argument("--packages", help="Comma-separated package IDs; defaults to all font packages")
-    parser.add_argument("--expected-version", help="Expected family package version; Shared uses FontsSharedVersion")
+    parser.add_argument("--expected-version", help="Expected version for all font families. Shared uses FontsSharedVersion.")
     parser.add_argument("--expected-commit")
     parser.add_argument("--sources-only", action="store_true")
     checksums = parser.add_mutually_exclusive_group()

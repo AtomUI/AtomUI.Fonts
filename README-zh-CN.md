@@ -12,8 +12,10 @@ AtomUI.Fonts 是面向 Avalonia 应用的内嵌字体包集合。每个字族独
 |---|---|---|
 | Alibaba Sans | `AtomUI.Fonts.AlibabaSans` | 300、400、500、700、800、900 |
 | 阿里巴巴普惠体 3.0 | `AtomUI.Fonts.AlibabaPuHuiTi` | 400（55 Regular） |
+| Inter | `AtomUI.Fonts.Inter` | 400、500、600、700 |
+| JetBrains Mono | `AtomUI.Fonts.JetBrainsMono` | 直立 400、500、600、700 · 斜体 400、700 |
 
-字体清单记录原始版本、来源和实际收录的文件。 [Alibaba Sans 清单](src/AtomUI.Fonts.AlibabaSans/font-manifest.json) · [普惠体清单](src/AtomUI.Fonts.AlibabaPuHuiTi/font-manifest.json)
+字体清单记录原始版本、来源和实际收录的文件。 [Alibaba Sans 清单](src/AtomUI.Fonts.AlibabaSans/font-manifest.json) · [普惠体清单](src/AtomUI.Fonts.AlibabaPuHuiTi/font-manifest.json) · [Inter 清单](src/AtomUI.Fonts.Inter/font-manifest.json) · [JetBrains Mono 清单](src/AtomUI.Fonts.JetBrainsMono/font-manifest.json)
 
 ## 应用接入
 
@@ -70,7 +72,9 @@ dotnet run --project gallery/FontsGallery.Desktop -f net10.0
 感谢以下字体提供方公开发布本项目收录的原始字体。
 
 - **阿里巴巴（中国）有限公司** — Alibaba Sans、阿里巴巴普惠体 3.0。 [阿里巴巴字体](https://fonts.alibabagroup.com/)
+- **The Inter Project Authors** — Inter。 [Inter 项目](https://rsms.me/inter/)
+- **JetBrains s.r.o.** — JetBrains Mono。 [JetBrains Mono 项目](https://github.com/JetBrains/JetBrainsMono)
 
 ## 许可
 
-封装代码采用仓库许可证中的 LGPL 3.0 条款。字体声明按字族维护。普惠体 3.0 随包附带原始法律声明，Alibaba Sans 的来源已记录，适用的原始许可仍待核实。 [代码许可证](LICENSE) · [普惠体法律声明](src/AtomUI.Fonts.AlibabaPuHuiTi/FONT-LICENSE.txt) · [Alibaba Sans 来源说明](src/AtomUI.Fonts.AlibabaSans/FONT-NOTICE.txt)
+封装代码采用仓库许可证中的 LGPL 3.0 条款。普惠体 3.0 随包附带原始法律声明，Inter 和 JetBrains Mono 随包附带各自的 SIL Open Font License 1.1。Alibaba Sans 的来源已记录，适用的原始许可仍待核实。 [代码许可证](LICENSE) · [普惠体法律声明](src/AtomUI.Fonts.AlibabaPuHuiTi/FONT-LICENSE.txt) · [Alibaba Sans 来源说明](src/AtomUI.Fonts.AlibabaSans/FONT-NOTICE.txt) · [Inter 许可证](src/AtomUI.Fonts.Inter/FONT-LICENSE.txt) · [JetBrains Mono 许可证](src/AtomUI.Fonts.JetBrainsMono/FONT-LICENSE.txt)

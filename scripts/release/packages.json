@@ -2,6 +2,8 @@
   "packages": [
     {"id": "AtomUI.Fonts.Shared", "project": "src/AtomUI.Fonts.Shared/AtomUI.Fonts.Shared.csproj"},
     {"id": "AtomUI.Fonts.AlibabaSans", "project": "src/AtomUI.Fonts.AlibabaSans/AtomUI.Fonts.AlibabaSans.csproj", "manifest": "src/AtomUI.Fonts.AlibabaSans/font-manifest.json", "requiresShared": true, "probeCodePoint": 65},
-    {"id": "AtomUI.Fonts.AlibabaPuHuiTi", "project": "src/AtomUI.Fonts.AlibabaPuHuiTi/AtomUI.Fonts.AlibabaPuHuiTi.csproj", "manifest": "src/AtomUI.Fonts.AlibabaPuHuiTi/font-manifest.json", "requiresShared": true, "probeCodePoint": 20013}
+    {"id": "AtomUI.Fonts.AlibabaPuHuiTi", "project": "src/AtomUI.Fonts.AlibabaPuHuiTi/AtomUI.Fonts.AlibabaPuHuiTi.csproj", "manifest": "src/AtomUI.Fonts.AlibabaPuHuiTi/font-manifest.json", "requiresShared": true, "probeCodePoint": 20013},
+    {"id": "AtomUI.Fonts.Inter", "project": "src/AtomUI.Fonts.Inter/AtomUI.Fonts.Inter.csproj", "manifest": "src/AtomUI.Fonts.Inter/font-manifest.json", "requiresShared": true, "register": "WithAtomUIInterFont", "probeCodePoint": 65},
+    {"id": "AtomUI.Fonts.JetBrainsMono", "project": "src/AtomUI.Fonts.JetBrainsMono/AtomUI.Fonts.JetBrainsMono.csproj", "manifest": "src/AtomUI.Fonts.JetBrainsMono/font-manifest.json", "requiresShared": true, "probeCodePoint": 48}
   ]
 }

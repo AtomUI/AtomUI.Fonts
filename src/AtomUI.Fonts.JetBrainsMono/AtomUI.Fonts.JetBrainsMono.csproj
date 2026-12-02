@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <Description>Embedded JetBrains Mono fonts for Avalonia and AtomUI applications.</Description>
+    <FontLicenseFile>FONT-LICENSE.txt</FontLicenseFile>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../AtomUI.Fonts.Shared/AtomUI.Fonts.Shared.csproj" />
+  </ItemGroup>
+</Project>

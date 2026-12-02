@@ -2,6 +2,8 @@
   <Project Path="src/AtomUI.Fonts.Shared/AtomUI.Fonts.Shared.csproj" />
   <Project Path="src/AtomUI.Fonts.AlibabaSans/AtomUI.Fonts.AlibabaSans.csproj" />
   <Project Path="src/AtomUI.Fonts.AlibabaPuHuiTi/AtomUI.Fonts.AlibabaPuHuiTi.csproj" />
+  <Project Path="src/AtomUI.Fonts.Inter/AtomUI.Fonts.Inter.csproj" />
+  <Project Path="src/AtomUI.Fonts.JetBrainsMono/AtomUI.Fonts.JetBrainsMono.csproj" />
   <Project Path="tests/AtomUI.Fonts.Tests/AtomUI.Fonts.Tests.csproj" />
   <Project Path="gallery/FontsGallery/FontsGallery.csproj" />
   <Project Path="gallery/FontsGallery.Desktop/FontsGallery.Desktop.csproj" />

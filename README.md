@@ -12,8 +12,10 @@ AtomUI.Fonts is a collection of embedded font packages for Avalonia applications
 |---|---|---|
 | Alibaba Sans | `AtomUI.Fonts.AlibabaSans` | 300, 400, 500, 700, 800, 900 |
 | Alibaba PuHuiTi 3.0 | `AtomUI.Fonts.AlibabaPuHuiTi` | 400 (55 Regular) |
+| Inter | `AtomUI.Fonts.Inter` | 400, 500, 600, 700 |
+| JetBrains Mono | `AtomUI.Fonts.JetBrainsMono` | 400, 500, 600, 700 upright · 400, 700 italic |
 
-The manifests record the original versions, sources, and included font files. [Alibaba Sans](src/AtomUI.Fonts.AlibabaSans/font-manifest.json) · [Alibaba PuHuiTi](src/AtomUI.Fonts.AlibabaPuHuiTi/font-manifest.json)
+The manifests record the original versions, sources, and included font files. [Alibaba Sans](src/AtomUI.Fonts.AlibabaSans/font-manifest.json) · [Alibaba PuHuiTi](src/AtomUI.Fonts.AlibabaPuHuiTi/font-manifest.json) · [Inter](src/AtomUI.Fonts.Inter/font-manifest.json) · [JetBrains Mono](src/AtomUI.Fonts.JetBrainsMono/font-manifest.json)
 
 ## Application setup
 
@@ -70,7 +72,9 @@ dotnet run --project gallery/FontsGallery.Desktop -f net10.0
 We thank the font providers for making the original typefaces available.
 
 - **Alibaba (China) Co., Ltd.** — Alibaba Sans and Alibaba PuHuiTi 3.0. [Alibaba Fonts](https://fonts.alibabagroup.com/)
+- **The Inter Project Authors** — Inter. [Inter project](https://rsms.me/inter/)
+- **JetBrains s.r.o.** — JetBrains Mono. [JetBrains Mono project](https://github.com/JetBrains/JetBrainsMono)
 
 ## Licensing
 
-The wrapper code is licensed under the LGPL 3.0 terms in the repository license. Font notices are maintained per family. Alibaba PuHuiTi 3.0 includes its original legal notice. The Alibaba Sans source notice records provenance, and its applicable original license is still under verification. [Code license](LICENSE) · [PuHuiTi legal notice](src/AtomUI.Fonts.AlibabaPuHuiTi/FONT-LICENSE.txt) · [Sans source notice](src/AtomUI.Fonts.AlibabaSans/FONT-NOTICE.txt)
+The wrapper code is licensed under the LGPL 3.0 terms in the repository license. Alibaba PuHuiTi 3.0 includes its original legal notice. Inter and JetBrains Mono include their SIL Open Font License 1.1 texts. The Alibaba Sans source notice records provenance, and its applicable original license is still under verification. [Code license](LICENSE) · [PuHuiTi legal notice](src/AtomUI.Fonts.AlibabaPuHuiTi/FONT-LICENSE.txt) · [Sans source notice](src/AtomUI.Fonts.AlibabaSans/FONT-NOTICE.txt) · [Inter license](src/AtomUI.Fonts.Inter/FONT-LICENSE.txt) · [JetBrains Mono license](src/AtomUI.Fonts.JetBrainsMono/FONT-LICENSE.txt)

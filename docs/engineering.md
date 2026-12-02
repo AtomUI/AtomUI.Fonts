@@ -14,7 +14,7 @@
 | 外部包依赖 | [Directory.Packages.props](../Directory.Packages.props) |
 | 包路径、源码清单、共享依赖和代表字符 | [发布清单](../scripts/release/packages.json) |
 
-字族包取 `FontsVersion`，共享包取 `FontsSharedVersion`。实际字体的原始版本、字面和许可来自各自的
+所有字族包统一使用 `FontsVersion`，共享包独立使用 `FontsSharedVersion`。实际字体的原始版本、字面和许可来自各自的
 `font-manifest.json` 与随包声明。Debug 使用开发目标框架，Release 覆盖 `Common.props` 中的全部发布框架。
 
 ## 本地构建与验证
@@ -60,7 +60,7 @@ python3 scripts/release/verify_candidate_consumption.py "$candidate_dir" \
 
 包校验按版本、布局、目标框架、依赖和原始字节检查候选包。消费探针从候选目录恢复 NuGet，并在实际产物上验证
 普通发布和 NativeAOT 下的字体解析。对应包、`SHA256SUMS` 和 `consumer-verification.json` 一起作为验收证据。
-共享包版本由工具从 `FontsSharedVersion` 取得。 [包校验工具](../scripts/release/validate_nupkg.py) · [消费探针](../scripts/release/verify_candidate_consumption.py)
+包校验通过 `--expected-version` 核对所有字族包的版本。消费探针从 `Version.props` 读取两个版本，包校验也从该文件读取共享包版本。 [包校验工具](../scripts/release/validate_nupkg.py) · [消费探针](../scripts/release/verify_candidate_consumption.py)
 
 ## 正式发布
 

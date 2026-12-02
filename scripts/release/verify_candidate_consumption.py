@@ -12,7 +12,7 @@ import subprocess
 import tempfile
 from xml.etree import ElementTree as ET
 
-from resolve_release_version import ROOT, SHARED_ID, read_packages, read_repository_version
+from resolve_release_version import ROOT, SHARED_ID, package_version, read_packages, read_repository_version
 from validate_nupkg import FRAMEWORKS, validate_directory
 
 REPORT = "consumer-verification.json"
@@ -44,7 +44,8 @@ def write_consumer(root, source, families, versions, local_ids):
     for package in ("Avalonia.Headless", "Avalonia.Skia"):
         ET.SubElement(dependencies, "PackageReference", Include=package, Version=f'[{versions["avaloniaVersion"]}]')
     for family in families:
-        ET.SubElement(dependencies, "PackageReference", Include=family["id"], Version=f'[{versions["targetVersion"]}]')
+        package_id = family["id"]
+        ET.SubElement(dependencies, "PackageReference", Include=package_id, Version=f"[{package_version(package_id, versions)}]")
     ET.ElementTree(project).write(root / "Probe.csproj", encoding="utf-8")
 
     imports = ["using Avalonia;", "using Avalonia.Headless;", "using Avalonia.Media;"]
@@ -56,7 +57,10 @@ def write_consumer(root, source, families, versions, local_ids):
         register = family.get("register", f"With{name}Font")
         imports.append(f"using {package_id};")
         registrations.append(f"builder.{register}().{register}();")
-        probes.append(f"Check({name}FontConstants.FontFamily, {name}FontConstants.FamilyName, {family['probeCodePoint']});")
+        manifest = json.loads((ROOT / family["manifest"]).read_text(encoding="utf-8"))
+        for face in manifest["faces"]:
+            probes.append(f"Check({name}FontConstants.FontFamily, {name}FontConstants.FamilyName, "
+                          f"FontStyle.{face['style']}, (FontWeight){face['weight']}, {family['probeCodePoint']});")
     program = "\n".join(imports + [
         "",
         "var builder = AppBuilder.Configure<Application>().UseSkia()",
@@ -65,15 +69,16 @@ def write_consumer(root, source, families, versions, local_ids):
         "builder.SetupWithoutStarting();",
         *probes,
         "",
-        "static void Check(string uri, string expectedFamily, int codePoint)",
+        "static void Check(string uri, string expectedFamily, FontStyle style, FontWeight weight, int codePoint)",
         "{",
-        "    if (!FontManager.Current.TryGetGlyphTypeface(new Typeface(uri), out var face) ||",
-        "        (face.TypographicFamilyName ?? face.FamilyName) != expectedFamily ||",
+        "    if (!FontManager.Current.TryGetGlyphTypeface(new Typeface(uri, style, weight), out var face) ||",
+        "        (string.IsNullOrEmpty(face.TypographicFamilyName) ? face.FamilyName : face.TypographicFamilyName) != expectedFamily ||",
+        "        face.Style != style || face.Weight != weight ||",
         "        face.CharacterToGlyphMap.GetGlyph(codePoint) == 0)",
         "    {",
-        "        throw new InvalidOperationException($\"Could not resolve U+{codePoint:X4} in {expectedFamily}.\");",
+        "        throw new InvalidOperationException($\"Could not resolve U+{codePoint:X4} in {expectedFamily} {style} {(int)weight}.\");",
         "    }",
-        "    Console.WriteLine($\"{expectedFamily} U+{codePoint:X4} resolved\");",
+        "    Console.WriteLine($\"{expectedFamily} {style} {(int)weight} U+{codePoint:X4} resolved\");",
         "}",
     ])
     (root / "Program.cs").write_text(program + "\n", encoding="utf-8")
@@ -125,7 +130,7 @@ def verify_candidates(directory, families, versions, candidates, rid):
             families.append(probe_family)
         local_ids = ids | {entry["id"] for entry in families}
         write_consumer(root, source, families, versions, sorted(local_ids))
-        required = {entry["id"]: versions["targetVersion"] for entry in families}
+        required = {entry["id"]: package_version(entry["id"], versions) for entry in families}
         if any(entry.get("requiresShared") for entry in families):
             required[SHARED_ID] = versions["sharedVersion"]
 

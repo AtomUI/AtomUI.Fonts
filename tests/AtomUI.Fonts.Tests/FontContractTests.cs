@@ -3,6 +3,8 @@ using System.Runtime.CompilerServices;
 using System.Text.Json;
 using AtomUI.Fonts.AlibabaPuHuiTi;
 using AtomUI.Fonts.AlibabaSans;
+using AtomUI.Fonts.Inter;
+using AtomUI.Fonts.JetBrainsMono;
 using AtomUI.Fonts.Shared;
 using Avalonia;
 using Avalonia.Headless;
@@ -20,6 +22,10 @@ internal sealed class FontProbeApplication : Application
 
     public GlyphTypeface? FirstPuHuiTi { get; set; }
 
+    public GlyphTypeface? FirstInter { get; set; }
+
+    public GlyphTypeface? FirstJetBrainsMono { get; set; }
+
     public FontFamily? DefaultFamilyBeforeRegistration { get; set; }
 
     public FontFamily? DefaultFamilyAfterRegistration { get; set; }
@@ -31,9 +37,14 @@ internal static class FontManagerFixture
 
     public static readonly Typeface PuHuiTiTypeface = new(AlibabaPuHuiTiFontConstants.FontFamily);
 
+    public static readonly Typeface InterTypeface = new(InterFontConstants.FontFamily);
+
+    public static readonly Typeface JetBrainsMonoTypeface = new(JetBrainsMonoFontConstants.FontFamily, FontStyle.Italic, FontWeight.Bold);
+
     public static AppBuilder BuildAvaloniaApp() =>
         AppBuilder.Configure<FontProbeApplication>().UseSkia()
             .UseHeadless(new AvaloniaHeadlessPlatformOptions { UseHeadlessDrawing = false })
+            .WithInterFont()
             .ConfigureFonts(static manager =>
                 ((FontProbeApplication)Application.Current!).DefaultFamilyBeforeRegistration = manager.DefaultFontFamily)
             .WithAlibabaSansFont()
@@ -50,6 +61,20 @@ internal static class FontManagerFixture
                 ((FontProbeApplication)Application.Current!).FirstPuHuiTi = face;
             })
             .WithAlibabaPuHuiTiFont()
+            .WithAtomUIInterFont()
+            .ConfigureFonts(static manager =>
+            {
+                manager.TryGetGlyphTypeface(InterTypeface, out var face);
+                ((FontProbeApplication)Application.Current!).FirstInter = face;
+            })
+            .WithAtomUIInterFont()
+            .WithJetBrainsMonoFont()
+            .ConfigureFonts(static manager =>
+            {
+                manager.TryGetGlyphTypeface(JetBrainsMonoTypeface, out var face);
+                ((FontProbeApplication)Application.Current!).FirstJetBrainsMono = face;
+            })
+            .WithJetBrainsMonoFont()
             .ConfigureFonts(static manager =>
                 ((FontProbeApplication)Application.Current!).DefaultFamilyAfterRegistration = manager.DefaultFontFamily);
 }
@@ -58,19 +83,25 @@ public class FontContractTests
 {
     private const string PackagePrefix = "AtomUI.Fonts.";
     private const string SharedPackage = "AtomUI.Fonts.Shared";
+    private const string InterPackage = "AtomUI.Fonts.Inter";
+    private const string JetBrainsMonoPackage = "AtomUI.Fonts.JetBrainsMono";
 
     private static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web);
 
     public static TheoryData<string, char> Packages() => new()
     {
         { "AtomUI.Fonts.AlibabaSans", 'A' },
-        { "AtomUI.Fonts.AlibabaPuHuiTi", '中' }
+        { "AtomUI.Fonts.AlibabaPuHuiTi", '中' },
+        { InterPackage, 'A' },
+        { JetBrainsMonoPackage, '0' }
     };
 
     public static TheoryData<string> PackageIds() => new()
     {
         "AtomUI.Fonts.AlibabaSans",
-        "AtomUI.Fonts.AlibabaPuHuiTi"
+        "AtomUI.Fonts.AlibabaPuHuiTi",
+        InterPackage,
+        JetBrainsMonoPackage
     };
 
     [Fact]
@@ -78,9 +109,18 @@ public class FontContractTests
         WithFontManager(manager =>
         {
             Assert.True(manager.TryGetGlyphTypeface(FontManagerFixture.SansTypeface, out var sans));
-            Assert.Equal(AlibabaSansFontConstants.FamilyName, sans!.TypographicFamilyName ?? sans.FamilyName);
+            Assert.Equal(AlibabaSansFontConstants.FamilyName, ReadFamilyName(sans!));
             Assert.True(manager.TryGetGlyphTypeface(FontManagerFixture.PuHuiTiTypeface, out var puHuiTi));
-            Assert.Equal(AlibabaPuHuiTiFontConstants.FamilyName, puHuiTi!.TypographicFamilyName ?? puHuiTi.FamilyName);
+            Assert.Equal(AlibabaPuHuiTiFontConstants.FamilyName, ReadFamilyName(puHuiTi!));
+            Assert.True(manager.TryGetGlyphTypeface(FontManagerFixture.InterTypeface, out var inter));
+            Assert.Equal(InterFontConstants.FamilyName, ReadFamilyName(inter!));
+            Assert.True(manager.TryGetGlyphTypeface(new Typeface("fonts:Inter#Inter"), out var avaloniaInter));
+            Assert.Equal("Inter", ReadFamilyName(avaloniaInter!));
+            Assert.NotSame(inter, avaloniaInter);
+            Assert.True(manager.TryGetGlyphTypeface(FontManagerFixture.JetBrainsMonoTypeface, out var jetBrainsMono));
+            Assert.Equal(JetBrainsMonoFontConstants.FamilyName, ReadFamilyName(jetBrainsMono!));
+            Assert.Equal(FontStyle.Italic, jetBrainsMono!.Style);
+            Assert.Equal(FontWeight.Bold, jetBrainsMono.Weight);
         }, typeof(FontManagerFixture));
 
     [Fact]
@@ -94,6 +134,12 @@ public class FontContractTests
             Assert.NotNull(application.FirstPuHuiTi);
             Assert.True(manager.TryGetGlyphTypeface(FontManagerFixture.PuHuiTiTypeface, out var puHuiTi));
             Assert.Same(application.FirstPuHuiTi, puHuiTi);
+            Assert.NotNull(application.FirstInter);
+            Assert.True(manager.TryGetGlyphTypeface(FontManagerFixture.InterTypeface, out var inter));
+            Assert.Same(application.FirstInter, inter);
+            Assert.NotNull(application.FirstJetBrainsMono);
+            Assert.True(manager.TryGetGlyphTypeface(FontManagerFixture.JetBrainsMonoTypeface, out var jetBrainsMono));
+            Assert.Same(application.FirstJetBrainsMono, jetBrainsMono);
         }, typeof(FontManagerFixture));
 
     [Fact]
@@ -111,8 +157,12 @@ public class FontContractTests
         var builder = AppBuilder.Configure<Application>();
         Assert.Same(builder, builder.WithAlibabaSansFont());
         Assert.Same(builder, builder.WithAlibabaPuHuiTiFont());
+        Assert.Same(builder, builder.WithAtomUIInterFont());
+        Assert.Same(builder, builder.WithJetBrainsMonoFont());
         Assert.Throws<ArgumentNullException>(() => AlibabaSans.AppBuilderExtension.WithAlibabaSansFont(null!));
         Assert.Throws<ArgumentNullException>(() => AlibabaPuHuiTi.AppBuilderExtension.WithAlibabaPuHuiTiFont(null!));
+        Assert.Throws<ArgumentNullException>(() => Inter.AppBuilderExtension.WithAtomUIInterFont(null!));
+        Assert.Throws<ArgumentNullException>(() => JetBrainsMono.AppBuilderExtension.WithJetBrainsMonoFont(null!));
     }
 
     [Theory]
@@ -124,16 +174,18 @@ public class FontContractTests
             var familyName = Constant(packageId, "FamilyName");
             using var collection = new EmbeddedFontCollection(new Uri(Constant(packageId, "CollectionUri"), UriKind.Absolute),
                 new Uri($"avares://{packageId}/Assets", UriKind.Absolute));
-            Assert.True(collection.TryGetGlyphTypeface(familyName, FontStyle.Normal, FontWeight.Normal, FontStretch.Normal,
-                out var regular), $"{familyName} must resolve from its embedded collection");
-            Assert.Equal(familyName, regular!.TypographicFamilyName ?? regular.FamilyName);
-            Assert.True(regular.CharacterToGlyphMap.GetGlyph(probe) != 0, $"{familyName} must draw '{probe}'");
             Assert.True(collection.TryGetFamilyTypefaces(familyName, out var faces));
             Assert.Equal(manifestFaces.GetArrayLength(), faces.Count);
-            for (var index = 0; index < manifestFaces.GetArrayLength(); index++)
+            foreach (var entry in manifestFaces.EnumerateArray())
             {
-                var weight = manifestFaces[index].GetProperty("weight").GetInt32();
-                Assert.Contains(faces, face => (int)face.Weight == weight);
+                var style = Enum.Parse<FontStyle>(entry.GetProperty("style").GetString()!);
+                var weight = (FontWeight)entry.GetProperty("weight").GetInt32();
+                Assert.Single(faces, face => face.Style == style && face.Weight == weight);
+                Assert.True(collection.TryGetGlyphTypeface(familyName, style, weight, FontStretch.Normal, out var resolved));
+                Assert.Equal(style, resolved!.Style);
+                Assert.Equal(weight, resolved.Weight);
+                Assert.Equal(familyName, ReadFamilyName(resolved));
+                Assert.True(resolved.CharacterToGlyphMap.GetGlyph(probe) != 0, $"{familyName} {style} {weight} must draw '{probe}'");
             }
         });
 
@@ -183,7 +235,7 @@ public class FontContractTests
         var extension = ContractType(packageId, "AppBuilderExtension");
         Assert.True(extension.IsAbstract && extension.IsSealed);
         var method = Assert.Single(extension.GetMethods(BindingFlags.Public | BindingFlags.Static));
-        Assert.Equal($"With{family}Font", method.Name);
+        Assert.Equal(packageId == InterPackage ? "WithAtomUIInterFont" : $"With{family}Font", method.Name);
         Assert.Equal(typeof(AppBuilder), method.ReturnType);
         var parameter = Assert.Single(method.GetParameters());
         Assert.Equal(typeof(AppBuilder), parameter.ParameterType);
@@ -209,7 +261,7 @@ public class FontContractTests
         using var manifest = JsonDocument.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "release-packages.json")));
         var packageIds = manifest.RootElement.GetProperty("packages").EnumerateArray()
             .Select(entry => entry.GetProperty("id").GetString());
-        string[] covered = [SharedPackage, "AtomUI.Fonts.AlibabaSans", "AtomUI.Fonts.AlibabaPuHuiTi"];
+        string[] covered = [SharedPackage, "AtomUI.Fonts.AlibabaSans", "AtomUI.Fonts.AlibabaPuHuiTi", InterPackage, JetBrainsMonoPackage];
         Assert.Equal(covered.Order(StringComparer.Ordinal), packageIds.Order(StringComparer.Ordinal));
     }
 
@@ -229,9 +281,9 @@ public class FontContractTests
                 FontCollectionRegistration.EnsureRegistered(manager, puHuiTiKey, static () => new AlibabaPuHuiTiFontCollection());
 
                 Assert.True(manager.TryGetGlyphTypeface(FontManagerFixture.SansTypeface, out var sans));
-                Assert.Equal(AlibabaSansFontConstants.FamilyName, sans!.TypographicFamilyName ?? sans.FamilyName);
+                Assert.Equal(AlibabaSansFontConstants.FamilyName, ReadFamilyName(sans!));
                 Assert.True(manager.TryGetGlyphTypeface(FontManagerFixture.PuHuiTiTypeface, out var puHuiTi));
-                Assert.Equal(AlibabaPuHuiTiFontConstants.FamilyName, puHuiTi!.TypographicFamilyName ?? puHuiTi.FamilyName);
+                Assert.Equal(AlibabaPuHuiTiFontConstants.FamilyName, ReadFamilyName(puHuiTi!));
             });
         }
     }
@@ -250,7 +302,7 @@ public class FontContractTests
 
             Assert.Equal(1, calls);
             Assert.True(manager.TryGetGlyphTypeface(FontManagerFixture.SansTypeface, out var typeface));
-            Assert.Equal(AlibabaSansFontConstants.FamilyName, typeface!.TypographicFamilyName ?? typeface.FamilyName);
+            Assert.Equal(AlibabaSansFontConstants.FamilyName, ReadFamilyName(typeface!));
         });
 
     [Fact]
@@ -267,7 +319,7 @@ public class FontContractTests
             FontCollectionRegistration.EnsureRegistered(manager, key, static () => new AlibabaSansFontCollection());
 
             Assert.True(manager.TryGetGlyphTypeface(FontManagerFixture.SansTypeface, out var typeface));
-            Assert.Equal(AlibabaSansFontConstants.FamilyName, typeface!.TypographicFamilyName ?? typeface.FamilyName);
+            Assert.Equal(AlibabaSansFontConstants.FamilyName, ReadFamilyName(typeface!));
         });
 
     private sealed class FailingRegistrationCollection(Uri key)
@@ -303,6 +355,9 @@ public class FontContractTests
     }
 
     private static string Family(string packageId) => packageId[PackagePrefix.Length..];
+
+    private static string ReadFamilyName(GlyphTypeface face) =>
+        string.IsNullOrEmpty(face.TypographicFamilyName) ? face.FamilyName : face.TypographicFamilyName;
 
     private static Type ContractType(string packageId, string name) =>
         Type.GetType($"{packageId}.{name}, {packageId}", throwOnError: true)!;

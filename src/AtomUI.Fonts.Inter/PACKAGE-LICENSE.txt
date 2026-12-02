@@ -1,0 +1,9 @@
+The AtomUI.Fonts.Inter wrapper is distributed under the LGPL 3.0 terms in
+LICENSE. These terms apply to the wrapper code only.
+
+Inter is copyright The Inter Project Authors. The unmodified font files are
+distributed with the original copyright and SIL Open Font License 1.1 in
+FONT-LICENSE.txt. The OFL permits bundling and redistributing these fonts with
+software under those terms and prohibits selling the font files by themselves.
+
+Original release and license: https://github.com/rsms/inter/releases/tag/v4.1

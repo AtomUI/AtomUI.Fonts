@@ -23,7 +23,7 @@ def read_packages():
 
 
 def read_repository_version():
-    """Read the font version and the Avalonia lower bound that build/Version.props declares."""
+    """Read the family and shared package versions and the Avalonia lower bound."""
     props = ET.parse(ROOT / "build/Version.props").getroot()
     versions = {}
     for key, property_name in (("targetVersion", "FontsVersion"), ("sharedVersion", "FontsSharedVersion"),

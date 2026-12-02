@@ -7,6 +7,7 @@
     <PackageVersion Include="AtomUI.Desktop.Controls.Themes.AntDesign" Version="[$(AtomUIVersion)]" />
     <PackageVersion Include="AtomUI.Toolkits.GalleryBase" Version="[$(AtomUIVersion)]" />
     <PackageVersion Include="Avalonia.Desktop" Version="[$(AvaloniaVersion)]" />
+    <PackageVersion Include="Avalonia.Fonts.Inter" Version="[$(AvaloniaVersion)]" />
     <PackageVersion Include="Avalonia.Headless" Version="[$(AvaloniaVersion)]" />
     <PackageVersion Include="Avalonia.Skia" Version="[$(AvaloniaVersion)]" />
     <PackageVersion Include="Microsoft.NET.Test.Sdk" Version="18.3.0" />
@@ -15,5 +16,7 @@
     <!-- Consuming the font packages as NuGet packages, for example with UsePublishedFonts=true. -->
     <PackageVersion Include="AtomUI.Fonts.AlibabaSans" Version="[$(FontsVersion)]" />
     <PackageVersion Include="AtomUI.Fonts.AlibabaPuHuiTi" Version="[$(FontsVersion)]" />
+    <PackageVersion Include="AtomUI.Fonts.Inter" Version="[$(FontsVersion)]" />
+    <PackageVersion Include="AtomUI.Fonts.JetBrainsMono" Version="[$(FontsVersion)]" />
   </ItemGroup>
 </Project>

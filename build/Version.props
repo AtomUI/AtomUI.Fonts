@@ -1,6 +1,6 @@
 <Project>
   <PropertyGroup>
-    <!-- Font packages version on their own line. Neither AtomUI nor Avalonia versions take part in it. -->
+    <!-- All font family packages use this version. -->
     <FontsVersion>6.3.2</FontsVersion>
     <FontsSharedVersion>1.0.0</FontsSharedVersion>
     <!-- The Gallery and tests consume the published AtomUI framework packages. -->

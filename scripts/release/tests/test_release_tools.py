@@ -12,7 +12,9 @@ sys.path.insert(0, str(TOOLS))
 SANS, SANS_INDEX = "AtomUI.Fonts.AlibabaSans", "atomui.fonts.alibabasans"
 PUHUITI, PUHUITI_INDEX = "AtomUI.Fonts.AlibabaPuHuiTi", "atomui.fonts.alibabapuhuiti"
 SHARED, SHARED_INDEX = "AtomUI.Fonts.Shared", "atomui.fonts.shared"
-REPOSITORY = {"targetVersion": "6.3.2", "sharedVersion": "1.0.0", "avaloniaVersion": "12.2.0"}
+INTER, INTER_INDEX = "AtomUI.Fonts.Inter", "atomui.fonts.inter"
+MONO, MONO_INDEX = "AtomUI.Fonts.JetBrainsMono", "atomui.fonts.jetbrainsmono"
+REPOSITORY = {"targetVersion": "7.0.0", "sharedVersion": "1.0.0", "avaloniaVersion": "12.2.0"}
 
 
 def load_resolver():
@@ -26,12 +28,13 @@ def load_resolver():
 
 
 class ReleaseResolutionTests(unittest.TestCase):
-    """Both family packages are published at 6.3.1 and Shared at 1.0.0 by default."""
+    """The default fixture has unshipped Alibaba updates and all other targets published."""
 
     def resolve(self, published=None, selected=None, repository=REPOSITORY):
         resolver = load_resolver()
         self.assertIsNotNone(resolver, "The release resolver must exist")
-        indexes = {SANS_INDEX: ["6.3.1"], PUHUITI_INDEX: ["6.3.1"], SHARED_INDEX: ["1.0.0"]}
+        indexes = {SANS_INDEX: ["6.3.1"], PUHUITI_INDEX: ["6.3.1"], SHARED_INDEX: ["1.0.0"],
+                   INTER_INDEX: ["7.0.0"], MONO_INDEX: ["7.0.0"]}
         indexes.update(published or {})
 
         def fetch(url):
@@ -45,28 +48,37 @@ class ReleaseResolutionTests(unittest.TestCase):
     def test_the_repository_version_drives_the_plan(self):
         result = self.resolve(selected=[PUHUITI])
         self.assertEqual("release-required", result["status"])
-        self.assertEqual("6.3.2", result["targetVersion"])
+        self.assertEqual("7.0.0", result["targetVersion"])
         self.assertEqual("12.2.0", result["avaloniaVersion"])
         self.assertEqual([PUHUITI], result["publishPackages"])
-        self.assertEqual(["1.0.0", "6.3.1", "6.3.1"], [row["currentVersion"] for row in result["packages"]])
+        self.assertEqual(["1.0.0", "6.3.1", "6.3.1", "7.0.0", "7.0.0"],
+                         [row["currentVersion"] for row in result["packages"]])
+
+    def test_all_family_packages_share_one_version_and_shared_keeps_its_own(self):
+        repository = {**REPOSITORY, "targetVersion": "7.1.0"}
+        result = self.resolve(selected=[PUHUITI, INTER, MONO], repository=repository)
+        self.assertEqual("release-required", result["status"])
+        self.assertEqual([PUHUITI, INTER, MONO], result["publishPackages"])
+        versions = {row["id"]: row["targetVersion"] for row in result["packages"]}
+        self.assertEqual({SHARED: "1.0.0", SANS: "7.1.0", PUHUITI: "7.1.0", INTER: "7.1.0", MONO: "7.1.0"}, versions)
 
     def test_only_packages_missing_the_repository_version_are_selected(self):
-        result = self.resolve({SANS_INDEX: ["6.3.2"]})
+        result = self.resolve({SANS_INDEX: ["7.0.0"]})
         self.assertEqual("release-required", result["status"])
         self.assertEqual([PUHUITI], result["publishPackages"])
 
     def test_everything_published_is_a_noop(self):
-        result = self.resolve({SANS_INDEX: ["6.3.2"], PUHUITI_INDEX: ["6.3.2"]})
+        result = self.resolve({SANS_INDEX: ["7.0.0"], PUHUITI_INDEX: ["7.0.0"]})
         self.assertEqual("aligned", result["status"])
         self.assertEqual([], result["publishPackages"])
 
     def test_a_published_version_above_the_repository_version_blocks(self):
-        result = self.resolve({PUHUITI_INDEX: ["6.3.3"]}, selected=[PUHUITI])
+        result = self.resolve({PUHUITI_INDEX: ["7.0.1"]}, selected=[PUHUITI])
         self.assertEqual("blocked", result["status"])
         self.assertIn("above", result["reason"])
 
     def test_a_prerelease_of_the_repository_version_does_not_block(self):
-        result = self.resolve({PUHUITI_INDEX: ["6.3.2-rc.1"]}, selected=[PUHUITI])
+        result = self.resolve({PUHUITI_INDEX: ["7.0.0-rc.1"]}, selected=[PUHUITI])
         self.assertEqual("release-required", result["status"])
         self.assertEqual([PUHUITI], result["publishPackages"])
 
@@ -107,13 +119,13 @@ class ReleaseResolutionTests(unittest.TestCase):
             self.assertEqual(2, resolver.main())
 
     def test_selecting_an_already_published_version_is_rejected(self):
-        result = self.resolve({SANS_INDEX: ["6.3.2"]}, selected=[SANS])
+        result = self.resolve({SANS_INDEX: ["7.0.0"]}, selected=[SANS])
         self.assertEqual("blocked", result["status"])
         self.assertIn("already published", result["reason"])
 
     def test_a_repository_version_tied_to_another_version_is_rejected(self):
         for repository in [{**REPOSITORY, "targetVersion": "$(AtomUIVersion)"},
-                           {**REPOSITORY, "targetVersion": "6.3.2-preview.1"},
+                           {**REPOSITORY, "targetVersion": "7.0.0-preview.1"},
                            {**REPOSITORY, "sharedVersion": "1.0.0-preview.1"},
                            {**REPOSITORY, "avaloniaVersion": "12.2"}]:
             with self.subTest(repository=repository):
