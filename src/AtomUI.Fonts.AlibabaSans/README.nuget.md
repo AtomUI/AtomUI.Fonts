@@ -1,6 +1,6 @@
 # AtomUI.Fonts.AlibabaSans
 
-Embedded Alibaba Sans fonts for Avalonia applications. The package depends on Avalonia only; no system font installation is needed.
+Embedded Alibaba Sans fonts for Avalonia applications. NuGet restores Avalonia and `AtomUI.Fonts.Shared` as dependencies.
 
 ```csharp
 using AtomUI.Fonts.AlibabaSans;
@@ -19,4 +19,8 @@ Set a control's `FontFamily` or your application's default family to use the reg
 
 The package follows the AtomUI font extension specification. Its entire public surface is `AlibabaSansFontCollection`, `AlibabaSansFontConstants` and `AppBuilderExtension.WithFontAlibabaSans`.
 
-Included faces and original file hashes are listed in font-manifest.json. Wrapper code is covered by LICENSE; font provenance is recorded in FONT-NOTICE.txt; the applicable original Sans license notice is still pending verification, and a new publication is blocked until it is recorded. See https://fonts.alibabagroup.com/ for the font source.
+## Upgrading from 6.3.1
+
+Replace `WithAlibabaSansFont()` with `WithFontAlibabaSans()` on the `AppBuilder` chain. If you use `UseAlibabaSansFont()` in an `IAtomUIBuilder` callback, move font registration to the `AppBuilder` chain before `UseAtomUI()`. Rebuild against the new package. The font collection class is now sealed.
+
+Included faces and original file hashes are listed in `font-manifest.json`. `LICENSE` covers the wrapper code, and `FONT-NOTICE.txt` records the font provenance. [Alibaba Fonts](https://fonts.alibabagroup.com/)

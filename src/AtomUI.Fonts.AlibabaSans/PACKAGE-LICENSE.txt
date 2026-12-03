@@ -181,4 +181,4 @@ Official archive: https://fonts.alibabadesign.com/AlibabaSans.zip
 Retrieved: 2026-10-25
 The six original TTF files were checked byte-for-byte against this official archive.
 
-The official archive contains font files but no separate original license notice. The PuHuiTi 3.0 legal notice is not represented here as the Sans license. This source notice records provenance only and grants no additional rights. The applicable original Sans notice must be verified before publishing a new version of this font package.
+The official archive contains font files but no separate original license notice. This source notice records provenance only and grants no additional rights.

@@ -1,7 +1,9 @@
 import importlib.util
 import io
+import json
 from pathlib import Path
 import sys
+from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import patch
 import urllib.error
@@ -100,7 +102,7 @@ class ReleaseResolutionTests(unittest.TestCase):
         result = self.resolve({SHARED_INDEX: ["1.0.0", "1.1.0"]}, selected=[PUHUITI])
         self.assertEqual([PUHUITI], result["publishPackages"])
 
-    def test_shared_can_be_released_independently_of_family_licenses_and_versions(self):
+    def test_shared_can_be_released_independently_of_family_versions(self):
         result = self.resolve({SHARED_INDEX: None, SANS_INDEX: ["9.0.0"]}, selected=[SHARED])
         self.assertEqual([SHARED], result["publishPackages"])
 
@@ -167,12 +169,63 @@ class ReleaseResolutionTests(unittest.TestCase):
                 self.assertEqual("blocked", self.resolve(repository=repository)["status"])
 
     def test_network_failure_does_not_look_like_an_empty_package_index(self):
-        self.assertEqual("blocked", self.resolve({PUHUITI_INDEX: OSError("offline")}, selected=[PUHUITI])["status"])
-
-    def test_missing_unverified_font_notice_blocks_publication(self):
-        result = self.resolve()
+        published = {PUHUITI_INDEX: OSError("offline")}
+        result = self.resolve(published, selected=[PUHUITI])
         self.assertEqual("blocked", result["status"])
-        self.assertIn("notice", result["reason"].lower())
+        row = next(row for row in result["packages"] if row["id"] == PUHUITI)
+        self.assertIsNone(row["targetExists"])
+        self.assertIn("offline", row["blockers"][0])
+        self.assertEqual([SANS], self.resolve(published, selected=[SANS])["publishPackages"])
+
+    def test_publication_eligibility_is_independent_of_font_license_status(self):
+        result = self.resolve()
+        self.assertEqual("release-required", result["status"])
+        self.assertEqual([SANS, PUHUITI], result["publishPackages"])
+
+    def test_approved_alibaba_632_release_requires_both_target_versions_to_be_unpublished(self):
+        repository = {**REPOSITORY, "targetVersion": "6.3.2"}
+        result = self.resolve(selected=[SANS, PUHUITI], repository=repository)
+        self.assertEqual("release-required", result["status"])
+        self.assertEqual([SANS, PUHUITI], result["publishPackages"])
+        result = self.resolve({SANS_INDEX: ["6.3.2"]}, selected=[SANS, PUHUITI], repository=repository)
+        self.assertEqual("blocked", result["status"])
+        self.assertEqual([], result["publishPackages"])
+        self.assertIn(f"{SANS}: Target 6.3.2 is already published", result["reason"])
+
+    def test_both_alibaba_packages_report_their_minimum_version_in_one_plan(self):
+        repository = {**REPOSITORY, "targetVersion": "6.4.0"}
+        result = self.resolve(selected=[SANS, PUHUITI], repository=repository)
+        self.assertEqual("blocked", result["status"])
+        self.assertEqual([], result["publishPackages"])
+        selected = {row["id"]: row for row in result["packages"] if row["selected"]}
+        self.assertEqual({SANS, PUHUITI}, set(selected))
+        for row in selected.values():
+            self.assertEqual("6.3.1", row["currentVersion"])
+            self.assertIn("require at least 7.0.0", row["blockers"][0])
+
+    def test_a_blocked_selection_does_not_authorize_an_eligible_package_in_the_batch(self):
+        published = {PUHUITI_INDEX: ["7.0.0"]}
+        result = self.resolve(published, selected=[SANS, PUHUITI])
+        self.assertEqual("blocked", result["status"])
+        self.assertEqual([], result["publishPackages"])
+        self.assertEqual([], next(row for row in result["packages"] if row["id"] == SANS)["blockers"])
+        self.assertEqual([SANS], self.resolve(published, selected=[SANS])["publishPackages"])
+
+    def test_blocked_preflight_writes_both_the_json_report_and_github_summary(self):
+        resolver = load_resolver()
+        result = self.resolve(selected=[SANS, PUHUITI], repository={**REPOSITORY, "targetVersion": "6.4.0"})
+        with TemporaryDirectory() as directory:
+            output = Path(directory) / "release-plan.json"
+            summary = Path(directory) / "summary.md"
+            arguments = ["resolve_release_version.py", "--check-repository", "--output", str(output), "--summary", str(summary)]
+            with patch.object(sys, "argv", arguments), patch.object(resolver, "resolve_release", return_value=result), \
+                    patch("sys.stdout", new_callable=io.StringIO):
+                self.assertEqual(2, resolver.main())
+            self.assertEqual(result, json.loads(output.read_text(encoding="utf-8")))
+            markdown = summary.read_text(encoding="utf-8")
+            for package in (SANS, PUHUITI):
+                self.assertIn(f"**{package} 6.4.0** · NuGet 6.3.1 · Blocked", markdown)
+            self.assertEqual(2, markdown.count("require at least 7.0.0"))
 
     def test_malformed_prerelease_string_is_not_an_empty_font_index(self):
         self.assertEqual("blocked", self.resolve({PUHUITI_INDEX: ["not-a-version"]}, selected=[PUHUITI])["status"])

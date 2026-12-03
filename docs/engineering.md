@@ -66,7 +66,12 @@ python3 scripts/release/verify_candidate_consumption.py "$candidate_dir" \
 
 发布由手动 [Font package release 工作流](../.github/workflows/release-fonts.yml) 执行。填写经过评审的完整
 `SourceRef`，可用 `Packages` 缩小范围。 `PublishToNuget` 默认为 `false`，用于构建和校验候选包。正式候选通过
-`--expected-commit` 核对来源。发布解析器根据公共源版本、选包及字族许可状态决定发布清单。 [发布解析器](../scripts/release/resolve_release_version.py)
+`--expected-commit` 核对来源。发布解析器逐包检查公共源版本、发布版本门槛和 Shared 依赖。GitHub Actions 摘要列出所选包的目标版本、公共源版本和受阻原因。
+所选包中有任意一个受阻时，本批次会在上传前停止，可通过 `Packages` 单独选择已符合条件的包。字体许可由发布维护者确认。
+[发布解析器](../scripts/release/resolve_release_version.py)
+
+阿里巴巴两个字族包的独立首发使用 `6.3.2`。维护者批准了该版本的兼容性例外，发布清单记录了适用的包和版本。
+从 `6.3.1` 升级需要迁移注册调用并重新编译。 [发布清单](../scripts/release/packages.json) · [Alibaba Sans 迁移](../src/AtomUI.Fonts.AlibabaSans/README.nuget.md#upgrading-from-631) · [Alibaba PuHuiTi 迁移](../src/AtomUI.Fonts.AlibabaPuHuiTi/README.nuget.md#upgrading-from-631)
 
 发布阶段复核构建阶段保存的同一份候选包、校验和及消费证据。同批包含共享包时，工作流先上传共享包。字族包上传前，
 工作流以一小时为等待上限，确认所需共享版本已进入公共源索引且包文件可下载。等待超时后可以等共享包就绪，再用 `Packages`

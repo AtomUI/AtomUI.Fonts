@@ -81,6 +81,22 @@ def published_key(value):
     return version_key(core), 0 if prerelease else 1
 
 
+def package_blockers(entry):
+    target = entry["targetVersion"]
+    if entry["targetExists"] is True:
+        return [f"Target {target} is already published"]
+
+    blockers = list(entry["blockers"])
+    latest = entry["currentVersion"]
+    if latest is not None and published_key(latest) > published_key(target):
+        blockers.append(f"NuGet version {latest} is already published above the repository version {target}")
+    minimum = entry.get("minimumReleaseVersion")
+    if minimum is not None and version_key(target) < version_key(minimum) and target != entry.get("releaseVersionException"):
+        blockers.append(f"Public API changes require at least {minimum}; repository version is {target}")
+
+    return blockers
+
+
 def resolve_release(*, fetch_json=fetch_json, repository_version=None, selected_ids=None):
     try:
         packages = read_packages()
@@ -88,33 +104,38 @@ def resolve_release(*, fetch_json=fetch_json, repository_version=None, selected_
         if selected_ids is not None and (not selected_ids or len(selected_ids) != len(set(selected_ids)) or not set(selected_ids) <= known):
             raise ValueError("Selected package IDs must be distinct known font packages")
         repository = read_repository_version() if repository_version is None else repository_version
+        for key in ("targetVersion", "sharedVersion", "avaloniaVersion"):
+            version_key(repository[key])
         rows = []
         for entry in packages:
             package_id = entry["id"]
             target = package_version(package_id, repository)
-            target_key = version_key(target)
-            versions = published_versions(fetch_json(f"{FEED}/{package_id.lower()}/index.json"), package_id)
-            latest = max(versions, key=published_key) if versions else None
-            if (latest is not None and (selected_ids is None or package_id in selected_ids)
-                    and version_key(latest.split("-", 1)[0]) > target_key):
-                raise ValueError(f"{package_id} {latest} is already published above the repository version {target}")
-            rows.append({**entry, "targetVersion": target, "currentVersion": latest, "targetExists": target in versions})
-        missing = {row["id"] for row in rows if not row["targetExists"]}
-        selected = set(selected_ids) if selected_ids is not None else missing
-        already = selected.difference(missing)
-        if already:
-            raise ValueError(f"Target already published: {', '.join(sorted(already))}")
+            row = {**entry, "targetVersion": target, "currentVersion": None, "targetExists": None, "blockers": []}
+            try:
+                versions = published_versions(fetch_json(f"{FEED}/{package_id.lower()}/index.json"), package_id)
+                row["currentVersion"] = max(versions, key=published_key, default=None)
+                row["targetExists"] = target in versions
+            except (OSError, ValueError) as error:
+                row["blockers"].append(f"Could not verify NuGet versions: {error}")
+            row["selected"] = package_id in selected_ids if selected_ids is not None else row["targetExists"] is not True
+            if row["selected"]:
+                row["blockers"] = package_blockers(row)
+            rows.append(row)
+
         shared = next(row for row in rows if row["id"] == SHARED_ID)
-        for entry in rows:
-            if entry["id"] not in selected:
-                continue
-            if "manifest" in entry:
-                manifest = json.loads((ROOT / entry["manifest"]).read_text())
-                if manifest.get("licenseStatus") != "source-recorded":
-                    raise ValueError(f"Original font notice is unverified: {entry['id']}")
-            if entry.get("requiresShared") and not shared["targetExists"] and SHARED_ID not in selected:
-                raise ValueError(f"{entry['id']} requires {SHARED_ID} {shared['targetVersion']}; select it in the same batch")
-        ordered = sorted((row["id"] for row in rows if row["id"] in selected), key=lambda name: name != SHARED_ID)
+        if shared["targetExists"] is not True:
+            for row in rows:
+                if row["selected"] and row.get("requiresShared") and row["targetExists"] is not True:
+                    if not shared["selected"]:
+                        row["blockers"].append(f"Package requires {SHARED_ID} {shared['targetVersion']}; select it in the same batch")
+                    elif shared["blockers"]:
+                        row["blockers"].append(f"Required package {SHARED_ID} {shared['targetVersion']} is blocked")
+
+        selected = [row for row in rows if row["selected"]]
+        blockers = [f"{row['id']}: {reason}" for row in selected for reason in row["blockers"]]
+        if blockers:
+            return {**repository, "status": "blocked", "reason": "\n".join(blockers), "packages": rows, "publishPackages": []}
+        ordered = sorted((row["id"] for row in selected), key=lambda name: name != SHARED_ID)
         return {**repository, "status": "release-required" if ordered else "aligned",
                 "packages": rows, "publishPackages": ordered}
     except (OSError, ValueError, TypeError, KeyError, ET.ParseError) as error:
@@ -128,6 +149,20 @@ def check_repository_version(result):
     repository = read_repository_version()
     if any(result.get(key) != value for key, value in repository.items()):
         raise ValueError("build/Version.props changed while the release was being resolved")
+
+
+def write_summary(path, result):
+    lines = [f"### Release plan · {result['status']}", ""]
+    rows = [row for row in result.get("packages", []) if row["selected"]]
+    for row in rows:
+        current = row["currentVersion"] or ("unknown" if row["targetExists"] is None else "first release")
+        state = "Blocked" if row["blockers"] else "Eligible"
+        lines.append(f"- **{row['id']} {row['targetVersion']}** · NuGet {current} · {state}")
+        lines.extend(f"  - {' '.join(reason.splitlines())}" for reason in row["blockers"])
+    if not rows:
+        lines.append(result.get("reason", "All target package versions are already on NuGet."))
+    with path.open("a", encoding="utf-8") as summary:
+        summary.write("\n".join(lines) + "\n\n")
 
 
 def shared_archive_available(version):
@@ -170,6 +205,7 @@ def main():
     parser.add_argument("--packages", help="Comma-separated font package IDs; omitted selects only packages missing the repository version")
     parser.add_argument("--check-repository", action="store_true")
     parser.add_argument("--output", type=Path)
+    parser.add_argument("--summary", type=Path, help="Append a per-package Markdown summary")
     shared = parser.add_mutually_exclusive_group()
     shared.add_argument("--require-shared", action="store_true", help="Check the public Shared dependency once")
     shared.add_argument("--wait-for-shared", type=int, metavar="SECONDS", help="Wait for the public Shared dependency")
@@ -190,14 +226,16 @@ def main():
             return 2
     selected = [value.strip() for value in args.packages.split(",")] if args.packages else None
     result = resolve_release(selected_ids=selected)
-    if args.check_repository:
+    if args.check_repository and result["status"] != "blocked":
         try:
             check_repository_version(result)
         except ValueError as error:
             result = {"status": "blocked", "reason": str(error), "publishPackages": []}
     serialized = json.dumps(result, ensure_ascii=False, indent=2) + "\n"
     if args.output:
-        args.output.write_text(serialized)
+        args.output.write_text(serialized, encoding="utf-8")
+    if args.summary:
+        write_summary(args.summary, result)
     print(serialized, end="")
     return 2 if result["status"] == "blocked" else 0
 

@@ -52,14 +52,13 @@ jobs:
           if ((git rev-parse HEAD) -ne $env:SOURCE_REF.ToLowerInvariant()) { throw 'Checkout differs from SourceRef' }
           $packageDir = Join-Path $env:RUNNER_TEMP 'fonts-nuget'
           New-Item -ItemType Directory -Path $packageDir | Out-Null
-          $arguments = @('scripts/release/resolve_release_version.py', '--check-repository', '--output', (Join-Path $packageDir 'release-plan.json'))
+          $arguments = @('scripts/release/resolve_release_version.py', '--check-repository', '--summary', $env:GITHUB_STEP_SUMMARY, '--output', (Join-Path $packageDir 'release-plan.json'))
           if (-not [string]::IsNullOrWhiteSpace($env:REQUESTED_PACKAGES)) { $arguments += @('--packages', $env:REQUESTED_PACKAGES) }
           python @arguments
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           $plan = Get-Content (Join-Path $packageDir 'release-plan.json') -Raw | ConvertFrom-Json
           "version=$($plan.targetVersion)" >> $env:GITHUB_OUTPUT
           "packages=$($plan.publishPackages -join ',')" >> $env:GITHUB_OUTPUT
-          "Selected packages: $($plan.publishPackages -join ', ')" >> $env:GITHUB_STEP_SUMMARY
       - name: Test font release tooling and runtime contracts
         shell: pwsh
         run: |
@@ -145,7 +144,7 @@ jobs:
           python scripts/release/verify_candidate_consumption.py $packageDir --packages $env:PACKAGE_IDS --verify-report
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           $planFile = Join-Path $packageDir 'publish-plan.json'
-          python scripts/release/resolve_release_version.py --check-repository --packages $env:PACKAGE_IDS --output $planFile
+          python scripts/release/resolve_release_version.py --check-repository --packages $env:PACKAGE_IDS --summary $env:GITHUB_STEP_SUMMARY --output $planFile
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           $plan = Get-Content $planFile -Raw | ConvertFrom-Json
           $families = @($plan.packages | Where-Object { $_.id -ne 'AtomUI.Fonts.Shared' -and $_.id -in $plan.publishPackages })
