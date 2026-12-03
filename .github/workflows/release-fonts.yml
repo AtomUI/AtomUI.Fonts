@@ -166,10 +166,10 @@ jobs:
         run: ./scripts/release/publish_packages.ps1 -PackageDirectory (Join-Path $env:RUNNER_TEMP 'fonts-nuget') -Kind Shared
       - name: Wait for Shared to become restorable from nuget.org
         if: steps.publish_plan.outputs.require_shared == 'True'
-        timeout-minutes: 21
+        timeout-minutes: 61
         shell: pwsh
         run: |
-          python scripts/release/resolve_release_version.py --wait-for-shared 1200
+          python scripts/release/resolve_release_version.py --wait-for-shared 3600
           if ($LASTEXITCODE -ne 0) {
             'Shared is not yet restorable. Once it is available, dispatch a release for the remaining family package IDs.' >> $env:GITHUB_STEP_SUMMARY
             exit $LASTEXITCODE

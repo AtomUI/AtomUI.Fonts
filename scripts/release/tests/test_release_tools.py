@@ -121,13 +121,19 @@ class ReleaseResolutionTests(unittest.TestCase):
     def test_waits_through_shared_indexing_and_transient_feed_errors(self):
         resolver = load_resolver()
         slow_down = urllib.error.HTTPError(resolver.FEED, 429, "rate limited", None, None)
+        now = 0
+
+        def advance(seconds):
+            nonlocal now
+            now += seconds
+
         with patch.object(resolver, "shared_archive_available",
-                          side_effect=[False, False, False, False, False, slow_down, True]) as probe, \
-                patch.object(resolver.time, "monotonic", side_effect=[0, 0, 15, 30, 45, 60, 75]), \
-                patch.object(resolver.time, "sleep") as sleep, patch("sys.stdout", new_callable=io.StringIO):
-            resolver.wait_for_shared("1.0.0", 1200)
-            self.assertEqual(7, probe.call_count)
-            self.assertEqual([(15,)] * 6, [call.args for call in sleep.call_args_list])
+                          side_effect=[False] * 107 + [slow_down, True]) as probe, \
+                patch.object(resolver.time, "monotonic", side_effect=lambda: now), \
+                patch.object(resolver.time, "sleep", side_effect=advance), patch("sys.stdout", new_callable=io.StringIO):
+            resolver.wait_for_shared("1.0.0", 3600)
+            self.assertEqual(109, probe.call_count)
+            self.assertEqual(27 * 60, now)
 
     def test_shared_wait_stops_at_the_deadline(self):
         resolver = load_resolver()

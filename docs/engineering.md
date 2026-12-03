@@ -69,7 +69,7 @@ python3 scripts/release/verify_candidate_consumption.py "$candidate_dir" \
 `--expected-commit` 核对来源。发布解析器根据公共源版本、选包及字族许可状态决定发布清单。 [发布解析器](../scripts/release/resolve_release_version.py)
 
 发布阶段复核构建阶段保存的同一份候选包、校验和及消费证据。同批包含共享包时，工作流先上传共享包。字族包上传前，
-工作流最多等待 20 分钟，确认所需共享版本已进入公共源索引且包文件可下载。等待超时后可以等共享包就绪，再用 `Packages`
+工作流以一小时为等待上限，确认所需共享版本已进入公共源索引且包文件可下载。等待超时后可以等共享包就绪，再用 `Packages`
 选择剩余字族重新运行。上传结果逐包记录，上传失败或结果不明时停止本批次的后续上传。
 
 上传使用 NuGet 可信发布。NuGet 策略绑定 `AtomUI/AtomUI.Fonts` 仓库的 `release-fonts.yml` 和
