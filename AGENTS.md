@@ -5,7 +5,7 @@
 - 默认在当前分支和目录工作。创建任何分支或 worktree 前，必须说明用途、来源分支、名称及路径，取得用户针对该方案明确回复「我同意」；其他研发授权均不能替代。
 - 字族包和 `AtomUI.Fonts.Shared` 的依赖、公开 API 与注册边界以字体扩展规范为准。Gallery 与测试以普通应用消费者身份引用 AtomUI 框架包。
 - 所有字族包统一使用 build/Version.props 中的 FontsVersion，共享包独立使用 FontsSharedVersion。AvaloniaVersion 是编译与验证所用的版本，作为依赖下界写入 nuspec。
-- 字族包的公共约定集中在 build/FontPackage.props，由 src/Directory.Build.props 套用到 src/ 下的字族项目。新增字族时在 src/ 下建项目、放入 Assets 与三个公开类型、编写 font-manifest.json 与许可文件，并在 scripts/release/packages.json 登记。
+- 字族包的公共约定集中在 build/FontPackage.props，由仓库根目录的 Directory.Build.props 按项目路径套用到 src/ 下的项目。新增字族时在 src/ 下建项目、放入 Assets 与三个公开类型、编写 font-manifest.json 与许可文件，并在 scripts/release/packages.json 登记。
 - 幂等守卫位于 src/AtomUI.Fonts.Shared，字族项目通过 ProjectReference 使用它。打包后由 NuGet 解析共享程序集。
 - 应用在 AppBuilder 链上调用字族包提供的唯一注册入口。方法命名遵循字体扩展规范 FE-2-4。
 - 字体原始版本、资源校验值、实际变体和许可由各项目 font-manifest.json 记录。

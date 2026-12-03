@@ -10,7 +10,7 @@
 | SDK | [global.json](../global.json) |
 | 字族包版本、共享包版本、Avalonia 编译和依赖下界 | [Version.props](../build/Version.props) |
 | Debug 与 Release 目标框架 | [Common.props](../build/Common.props) |
-| 源码项目的共用打包配置 | [src/Directory.Build.props](../src/Directory.Build.props) 和 [FontPackage.props](../build/FontPackage.props) |
+| `src/` 项目的共用打包配置 | 根目录的 [Directory.Build.props](../Directory.Build.props) 按项目路径导入 [FontPackage.props](../build/FontPackage.props) |
 | 外部包依赖 | [Directory.Packages.props](../Directory.Packages.props) |
 | 包路径、源码清单、共享依赖和代表字符 | [发布清单](../scripts/release/packages.json) |
 

@@ -9,4 +9,7 @@
   <Import Project="build/Version.props" />
   <Import Project="build/Output.props" />
   <Import Project="build/PackageMetaInfo.props" />
+  <!-- All projects under src/ produce NuGet packages. -->
+  <Import Project="build/FontPackage.props"
+          Condition="$(MSBuildProjectFullPath.StartsWith('$([MSBuild]::NormalizeDirectory($(MSBuildThisFileDirectory), src))'))" />
 </Project>
