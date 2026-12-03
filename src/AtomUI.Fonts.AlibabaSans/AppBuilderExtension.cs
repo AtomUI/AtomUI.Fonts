@@ -19,7 +19,7 @@ public static class AppBuilderExtension
     /// <exception cref="ArgumentNullException">
     /// <paramref name="appBuilder" /> is <see langword="null" />.
     /// </exception>
-    public static AppBuilder WithAlibabaSansFont(this AppBuilder appBuilder)
+    public static AppBuilder WithFontAlibabaSans(this AppBuilder appBuilder)
     {
         ArgumentNullException.ThrowIfNull(appBuilder);
         return appBuilder.ConfigureFonts(static fontManager => FontCollectionRegistration.EnsureRegistered(

@@ -54,7 +54,7 @@ def write_consumer(root, source, families, versions, local_ids):
     for family in families:
         package_id = family["id"]
         name = package_id.rsplit(".", 1)[1]
-        register = family.get("register", f"With{name}Font")
+        register = f"WithFont{name}"
         imports.append(f"using {package_id};")
         registrations.append(f"builder.{register}().{register}();")
         manifest = json.loads((ROOT / family["manifest"]).read_text(encoding="utf-8"))

@@ -10,7 +10,7 @@ using Avalonia;
 
 AppBuilder.Configure<App>()
     .UsePlatformDetect()
-    .WithJetBrainsMonoFont()
+    .WithFontJetBrainsMono()
     .StartWithClassicDesktopLifetime(args);
 ```
 
@@ -18,6 +18,6 @@ AppBuilder.Configure<App>()
 <TextBlock FontFamily="fonts:JetBrainsMono#JetBrains Mono" Text="var value = 42;" />
 ```
 
-When upgrading from 6.x, move `UseJetBrainsMonoFont()` calls from the AtomUI configuration callback to `WithJetBrainsMonoFont()` on the `AppBuilder` chain before `UseAtomUI`. Existing font family URIs and constants continue to work.
+When upgrading, use `WithFontJetBrainsMono()` on the `AppBuilder` chain before `UseAtomUI`. Move any older `UseJetBrainsMonoFont()` call out of the AtomUI configuration callback. Existing font family URIs and constants continue to work.
 
 The wrapper code uses the repository license in `LICENSE`. The original fonts are distributed under SIL Open Font License 1.1. See `FONT-LICENSE.txt` and `font-manifest.json` for the license, upstream archive, and checksums. [JetBrains Mono 2.304 release](https://github.com/JetBrains/JetBrainsMono/releases/tag/v2.304)

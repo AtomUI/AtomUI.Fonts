@@ -29,14 +29,13 @@ public sealed record FontDescriptor(
     FontWritingSystem WritingSystem = FontWritingSystem.Latin,
     string Specimen = "Aa",
     string SearchAliases = "",
-    bool IsFeatured = false,
-    string? RegistrationMethod = null)
+    bool IsFeatured = false)
 {
     public string CollectionUri => FamilyUri.Split('#')[0];
     public string AssetUri => $"avares://{PackageId}/Assets";
     public FontFamily PreviewFamily => new(FamilyUri);
     public string VariantSummary => string.Join(" · ", Faces);
-    public string RegisterMethod => RegistrationMethod ?? $"With{PackageId[(PackageId.LastIndexOf('.') + 1)..]}Font";
+    public string RegisterMethod => $"WithFont{PackageId[(PackageId.LastIndexOf('.') + 1)..]}";
     public bool HasOriginalNotice => LicenseStatus == "source-recorded";
     public FontFaceDescriptor RegularFace => Faces.FirstOrDefault(face => face.Weight == 400 && face.Style == FontStyle.Normal) ?? Faces[0];
 
@@ -71,7 +70,7 @@ public static class FontCatalog
             {
                 new FontFaceDescriptor("Regular", 400), new FontFaceDescriptor("Medium", 500),
                 new FontFaceDescriptor("SemiBold", 600), new FontFaceDescriptor("Bold", 700)
-            }), LicenseStatus: "source-recorded", RegistrationMethod: nameof(AtomUI.Fonts.Inter.AppBuilderExtension.WithAtomUIInterFont)),
+            }), LicenseStatus: "source-recorded"),
         new FontDescriptor("AtomUI.Fonts.JetBrainsMono", JetBrainsMonoFontConstants.FamilyName, JetBrainsMonoFontConstants.FontFamily,
             "Version 2.304; ttfautohint (v1.8.4.7-5d5b)", "https://github.com/JetBrains/JetBrainsMono/releases/tag/v2.304",
             Array.AsReadOnly(new[]

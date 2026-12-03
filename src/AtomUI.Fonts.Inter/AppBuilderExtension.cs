@@ -16,7 +16,7 @@ public static class AppBuilderExtension
     /// <param name="appBuilder">The application builder to configure.</param>
     /// <returns>The same application builder.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="appBuilder" /> is null.</exception>
-    public static AppBuilder WithAtomUIInterFont(this AppBuilder appBuilder)
+    public static AppBuilder WithFontInter(this AppBuilder appBuilder)
     {
         ArgumentNullException.ThrowIfNull(appBuilder);
         return appBuilder.ConfigureFonts(static fontManager => FontCollectionRegistration.EnsureRegistered(

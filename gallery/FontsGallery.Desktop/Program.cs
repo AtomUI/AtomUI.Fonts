@@ -14,6 +14,9 @@ public static class Program
         .UseReactiveUI(builder => builder.ConfigureViewLocator(FontsGalleryModule.RegisterViews))
         .UseAtomUIPlatformDetect().WithAtomUIDefaultOptions()
         // Font packages register on the AppBuilder chain before the Gallery uses their collections.
-        .WithAlibabaSansFont().WithAlibabaPuHuiTiFont().WithAtomUIInterFont().WithJetBrainsMonoFont()
+        .WithFontAlibabaSans()
+        .WithFontAlibabaPuHuiTi()
+        .WithFontInter()
+        .WithFontJetBrainsMono()
         .UseAtomUI(GalleryApplication.Configure).LogToTrace();
 }

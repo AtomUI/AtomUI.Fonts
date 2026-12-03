@@ -47,34 +47,34 @@ internal static class FontManagerFixture
             .WithInterFont()
             .ConfigureFonts(static manager =>
                 ((FontProbeApplication)Application.Current!).DefaultFamilyBeforeRegistration = manager.DefaultFontFamily)
-            .WithAlibabaSansFont()
+            .WithFontAlibabaSans()
             .ConfigureFonts(static manager =>
             {
                 manager.TryGetGlyphTypeface(SansTypeface, out var face);
                 ((FontProbeApplication)Application.Current!).FirstSans = face;
             })
-            .WithAlibabaSansFont()
-            .WithAlibabaPuHuiTiFont()
+            .WithFontAlibabaSans()
+            .WithFontAlibabaPuHuiTi()
             .ConfigureFonts(static manager =>
             {
                 manager.TryGetGlyphTypeface(PuHuiTiTypeface, out var face);
                 ((FontProbeApplication)Application.Current!).FirstPuHuiTi = face;
             })
-            .WithAlibabaPuHuiTiFont()
-            .WithAtomUIInterFont()
+            .WithFontAlibabaPuHuiTi()
+            .WithFontInter()
             .ConfigureFonts(static manager =>
             {
                 manager.TryGetGlyphTypeface(InterTypeface, out var face);
                 ((FontProbeApplication)Application.Current!).FirstInter = face;
             })
-            .WithAtomUIInterFont()
-            .WithJetBrainsMonoFont()
+            .WithFontInter()
+            .WithFontJetBrainsMono()
             .ConfigureFonts(static manager =>
             {
                 manager.TryGetGlyphTypeface(JetBrainsMonoTypeface, out var face);
                 ((FontProbeApplication)Application.Current!).FirstJetBrainsMono = face;
             })
-            .WithJetBrainsMonoFont()
+            .WithFontJetBrainsMono()
             .ConfigureFonts(static manager =>
                 ((FontProbeApplication)Application.Current!).DefaultFamilyAfterRegistration = manager.DefaultFontFamily);
 }
@@ -155,14 +155,14 @@ public class FontContractTests
     public void Registration_is_deferred_to_setup_and_rejects_a_null_builder()
     {
         var builder = AppBuilder.Configure<Application>();
-        Assert.Same(builder, builder.WithAlibabaSansFont());
-        Assert.Same(builder, builder.WithAlibabaPuHuiTiFont());
-        Assert.Same(builder, builder.WithAtomUIInterFont());
-        Assert.Same(builder, builder.WithJetBrainsMonoFont());
-        Assert.Throws<ArgumentNullException>(() => AlibabaSans.AppBuilderExtension.WithAlibabaSansFont(null!));
-        Assert.Throws<ArgumentNullException>(() => AlibabaPuHuiTi.AppBuilderExtension.WithAlibabaPuHuiTiFont(null!));
-        Assert.Throws<ArgumentNullException>(() => Inter.AppBuilderExtension.WithAtomUIInterFont(null!));
-        Assert.Throws<ArgumentNullException>(() => JetBrainsMono.AppBuilderExtension.WithJetBrainsMonoFont(null!));
+        Assert.Same(builder, builder.WithFontAlibabaSans());
+        Assert.Same(builder, builder.WithFontAlibabaPuHuiTi());
+        Assert.Same(builder, builder.WithFontInter());
+        Assert.Same(builder, builder.WithFontJetBrainsMono());
+        Assert.Throws<ArgumentNullException>(() => AlibabaSans.AppBuilderExtension.WithFontAlibabaSans(null!));
+        Assert.Throws<ArgumentNullException>(() => AlibabaPuHuiTi.AppBuilderExtension.WithFontAlibabaPuHuiTi(null!));
+        Assert.Throws<ArgumentNullException>(() => Inter.AppBuilderExtension.WithFontInter(null!));
+        Assert.Throws<ArgumentNullException>(() => JetBrainsMono.AppBuilderExtension.WithFontJetBrainsMono(null!));
     }
 
     [Theory]
@@ -235,7 +235,7 @@ public class FontContractTests
         var extension = ContractType(packageId, "AppBuilderExtension");
         Assert.True(extension.IsAbstract && extension.IsSealed);
         var method = Assert.Single(extension.GetMethods(BindingFlags.Public | BindingFlags.Static));
-        Assert.Equal(packageId == InterPackage ? "WithAtomUIInterFont" : $"With{family}Font", method.Name);
+        Assert.Equal($"WithFont{family}", method.Name);
         Assert.Equal(typeof(AppBuilder), method.ReturnType);
         var parameter = Assert.Single(method.GetParameters());
         Assert.Equal(typeof(AppBuilder), parameter.ParameterType);

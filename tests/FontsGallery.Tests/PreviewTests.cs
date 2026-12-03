@@ -160,7 +160,7 @@ public class PreviewTests
         var overview = new OverviewViewModel(new Screen()) { InstallFont = inter };
         var version = typeof(InterFontConstants).Assembly.GetName().Version!.ToString(3);
         Assert.Equal($"dotnet add package AtomUI.Fonts.Inter --version {version}", overview.CliCommand);
-        Assert.Contains(".WithAtomUIInterFont()", overview.RegistrationSnippet);
+        Assert.Contains(".WithFontInter()", overview.RegistrationSnippet);
         Assert.True(AssetLoader.Exists(new Uri("avares://FontsGallery/Assets/Notices/AtomUI.Fonts.Inter.txt")));
 
         using var preview = new FontPreviewViewModel { SelectedFont = inter };
@@ -180,7 +180,7 @@ public class PreviewTests
         var overview = new OverviewViewModel(new Screen()) { InstallFont = mono };
         var version = typeof(JetBrainsMonoFontConstants).Assembly.GetName().Version!.ToString(3);
         Assert.Equal($"dotnet add package AtomUI.Fonts.JetBrainsMono --version {version}", overview.CliCommand);
-        Assert.Contains(".WithJetBrainsMonoFont()", overview.RegistrationSnippet);
+        Assert.Contains(".WithFontJetBrainsMono()", overview.RegistrationSnippet);
         Assert.True(AssetLoader.Exists(new Uri("avares://FontsGallery/Assets/Notices/AtomUI.Fonts.JetBrainsMono.txt")));
 
         using var preview = new FontPreviewViewModel { SelectedFont = mono, PreviewText = "0 中" };

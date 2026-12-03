@@ -19,7 +19,7 @@ public static class AppBuilderExtension
     /// <exception cref="ArgumentNullException">
     /// <paramref name="appBuilder" /> is <see langword="null" />.
     /// </exception>
-    public static AppBuilder WithAlibabaPuHuiTiFont(this AppBuilder appBuilder)
+    public static AppBuilder WithFontAlibabaPuHuiTi(this AppBuilder appBuilder)
     {
         ArgumentNullException.ThrowIfNull(appBuilder);
         return appBuilder.ConfigureFonts(static fontManager => FontCollectionRegistration.EnsureRegistered(

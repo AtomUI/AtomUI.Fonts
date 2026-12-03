@@ -10,7 +10,7 @@ using Avalonia;
 
 AppBuilder.Configure<App>()
     .UsePlatformDetect()
-    .WithAtomUIInterFont()
+    .WithFontInter()
     .StartWithClassicDesktopLifetime(args);
 ```
 
@@ -18,8 +18,8 @@ AppBuilder.Configure<App>()
 <TextBlock FontFamily="fonts:AtomUIInter#Inter" Text="Hello, Inter" />
 ```
 
-`WithAtomUIInterFont()` and `fonts:AtomUIInter#Inter` distinguish this package from the official `Avalonia.Fonts.Inter` package, which registers `fonts:Inter` via `WithInterFont()`.
+`WithFontInter()` and `fonts:AtomUIInter#Inter` distinguish this package from the official `Avalonia.Fonts.Inter` package, which registers `fonts:Inter` via `WithInterFont()`.
 
-When upgrading from 6.x, move `UseAtomUIInterFont()` calls from the AtomUI configuration callback to `WithAtomUIInterFont()` on the `AppBuilder` chain before `UseAtomUI`. Existing font family URIs and constants continue to work.
+When upgrading, use `WithFontInter()` on the `AppBuilder` chain before `UseAtomUI`. Move any older `UseAtomUIInterFont()` call out of the AtomUI configuration callback. Existing font family URIs and constants continue to work.
 
 The wrapper code uses the repository license in `LICENSE`. The original fonts are distributed under SIL Open Font License 1.1. See `FONT-LICENSE.txt` and `font-manifest.json` for the license, upstream archive, and checksums. [Inter 4.1 release](https://github.com/rsms/inter/releases/tag/v4.1)
