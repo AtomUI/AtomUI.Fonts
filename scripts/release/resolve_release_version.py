@@ -7,6 +7,7 @@ import json
 from pathlib import Path
 import re
 import sys
+import time
 import urllib.error
 import urllib.request
 from xml.etree import ElementTree as ET
@@ -129,23 +130,59 @@ def check_repository_version(result):
         raise ValueError("build/Version.props changed while the release was being resolved")
 
 
+def shared_archive_available(version):
+    package_id = SHARED_ID.lower()
+    index = fetch_json(f"{FEED}/{package_id}/index.json")
+    if version not in published_versions(index, SHARED_ID):
+        return False
+    url = f"{FEED}/{package_id}/{version}/{package_id}.{version}.nupkg"
+    try:
+        with urllib.request.urlopen(urllib.request.Request(url, method="HEAD"), timeout=15):
+            return True
+    except urllib.error.HTTPError as error:
+        if error.code == 404:
+            return False
+        raise
+
+
+def wait_for_shared(version, timeout):
+    deadline = time.monotonic() + timeout
+    while True:
+        pending = f"{SHARED_ID} {version} is not yet available on the public feed"
+        try:
+            if shared_archive_available(version):
+                return
+        except urllib.error.HTTPError as error:
+            if error.code not in {408, 429} and not 500 <= error.code < 600:
+                raise
+            pending = f"The public feed returned HTTP {error.code} while checking {SHARED_ID} {version}"
+        except (urllib.error.URLError, TimeoutError) as error:
+            pending = f"Could not reach the public feed while checking {SHARED_ID} {version}: {error}"
+        remaining = deadline - time.monotonic()
+        if remaining <= 0:
+            raise TimeoutError(f"Timed out waiting for {SHARED_ID} {version} to become restorable. {pending}.")
+        print(pending, flush=True)
+        time.sleep(min(15, remaining))
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--packages", help="Comma-separated font package IDs; omitted selects only packages missing the repository version")
     parser.add_argument("--check-repository", action="store_true")
     parser.add_argument("--output", type=Path)
-    parser.add_argument("--require-shared", action="store_true", help="Check the public Shared dependency before uploading a family package")
+    shared = parser.add_mutually_exclusive_group()
+    shared.add_argument("--require-shared", action="store_true", help="Check the public Shared dependency once")
+    shared.add_argument("--wait-for-shared", type=int, metavar="SECONDS", help="Wait for the public Shared dependency")
     args = parser.parse_args()
-    if args.require_shared:
+    if args.wait_for_shared is not None and args.wait_for_shared <= 0:
+        parser.error("--wait-for-shared must be a positive number of seconds")
+    if args.require_shared or args.wait_for_shared is not None:
         try:
             version = read_repository_version()["sharedVersion"]
-            shared_index = fetch_json(f"{FEED}/{SHARED_ID.lower()}/index.json")
-            if version not in published_versions(shared_index, SHARED_ID):
+            if args.wait_for_shared is not None:
+                wait_for_shared(version, args.wait_for_shared)
+            elif not shared_archive_available(version):
                 raise ValueError(f"{SHARED_ID} {version} is not yet available on the public feed")
-            package_id = SHARED_ID.lower()
-            archive = f"{FEED}/{package_id}/{version}/{package_id}.{version}.nupkg"
-            with urllib.request.urlopen(urllib.request.Request(archive, method="HEAD"), timeout=15):
-                pass
             print(f"Available on the public feed: {SHARED_ID} {version}")
             return 0
         except (OSError, ValueError, ET.ParseError) as error:

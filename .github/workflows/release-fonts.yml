@@ -128,6 +128,7 @@ jobs:
           artifact-ids: ${{ needs.build_and_validate.outputs.artifact_id }}
           path: ${{ runner.temp }}/fonts-nuget
       - name: Recheck verified artifacts and release versions
+        id: publish_plan
         shell: pwsh
         env:
           VERSION: ${{ needs.build_and_validate.outputs.version }}
@@ -146,40 +147,42 @@ jobs:
           $planFile = Join-Path $packageDir 'publish-plan.json'
           python scripts/release/resolve_release_version.py --check-repository --packages $env:PACKAGE_IDS --output $planFile
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-      - name: Get a short-lived NuGet API key
-        id: login
+          $plan = Get-Content $planFile -Raw | ConvertFrom-Json
+          $families = @($plan.packages | Where-Object { $_.id -ne 'AtomUI.Fonts.Shared' -and $_.id -in $plan.publishPackages })
+          "publish_shared=$('AtomUI.Fonts.Shared' -in $plan.publishPackages)" >> $env:GITHUB_OUTPUT
+          "publish_families=$($families.Count -gt 0)" >> $env:GITHUB_OUTPUT
+          "require_shared=$([bool]($families | Where-Object requiresShared))" >> $env:GITHUB_OUTPUT
+      - name: Get a NuGet API key for Shared
+        id: shared_login
+        if: steps.publish_plan.outputs.publish_shared == 'True'
         uses: NuGet/login@8d196754b4036150537f80ac539e15c2f1028841 # v1.2.0
         with:
           user: chinware
-      - name: Publish verified packages to nuget.org
+      - name: Upload the verified Shared package
+        if: steps.publish_plan.outputs.publish_shared == 'True'
         shell: pwsh
         env:
-          NUGET_API_KEY: ${{ steps.login.outputs.NUGET_API_KEY }}
+          NUGET_API_KEY: ${{ steps.shared_login.outputs.NUGET_API_KEY }}
+        run: ./scripts/release/publish_packages.ps1 -PackageDirectory (Join-Path $env:RUNNER_TEMP 'fonts-nuget') -Kind Shared
+      - name: Wait for Shared to become restorable from nuget.org
+        if: steps.publish_plan.outputs.require_shared == 'True'
+        timeout-minutes: 21
+        shell: pwsh
         run: |
-          $ErrorActionPreference = 'Stop'
-          if ([string]::IsNullOrWhiteSpace($env:NUGET_API_KEY)) { throw 'NuGet Trusted Publishing did not provide a temporary API key.' }
-          $packageDir = Join-Path $env:RUNNER_TEMP 'fonts-nuget'
-          $plan = Get-Content (Join-Path $packageDir 'publish-plan.json') -Raw | ConvertFrom-Json
-          $sharedConfirmed = $false
-          foreach ($id in $plan.publishPackages) {
-            $entry = $plan.packages | Where-Object { $_.id -eq $id }
-            if ($entry.requiresShared -and -not $sharedConfirmed) {
-              for ($attempt = 0; $attempt -lt 12; $attempt++) {
-                python scripts/release/resolve_release_version.py --require-shared
-                if ($LASTEXITCODE -eq 0) {
-                  $sharedConfirmed = $true
-                  break
-                }
-                if ($attempt -lt 11) { Start-Sleep -Seconds 5 }
-              }
-              if (-not $sharedConfirmed) { throw 'The shared dependency is not available. Dependent uploads stopped.' }
-            }
-            $version = $entry.targetVersion
-            $package = Join-Path $packageDir "$id.$version.nupkg"
-            dotnet nuget push $package --api-key $env:NUGET_API_KEY --source https://api.nuget.org/v3/index.json
-            if ($LASTEXITCODE -ne 0) {
-              "FAILED OR AMBIGUOUS: $id $version. Inspect this run before a separately authorized retry." >> $env:GITHUB_STEP_SUMMARY
-              throw 'Upload failed or was ambiguous; no automatic retry'
-            }
-            "UPLOADED: $id $version" >> $env:GITHUB_STEP_SUMMARY
+          python scripts/release/resolve_release_version.py --wait-for-shared 1200
+          if ($LASTEXITCODE -ne 0) {
+            'Shared is not yet restorable. Once it is available, dispatch a release for the remaining family package IDs.' >> $env:GITHUB_STEP_SUMMARY
+            exit $LASTEXITCODE
           }
+      - name: Get a NuGet API key for font families
+        id: families_login
+        if: steps.publish_plan.outputs.publish_families == 'True'
+        uses: NuGet/login@8d196754b4036150537f80ac539e15c2f1028841 # v1.2.0
+        with:
+          user: chinware
+      - name: Upload the verified family packages
+        if: steps.publish_plan.outputs.publish_families == 'True'
+        shell: pwsh
+        env:
+          NUGET_API_KEY: ${{ steps.families_login.outputs.NUGET_API_KEY }}
+        run: ./scripts/release/publish_packages.ps1 -PackageDirectory (Join-Path $env:RUNNER_TEMP 'fonts-nuget') -Kind Family

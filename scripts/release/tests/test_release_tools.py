@@ -118,6 +118,35 @@ class ReleaseResolutionTests(unittest.TestCase):
             download.side_effect = urllib.error.HTTPError(request.full_url, 404, "missing", None, None)
             self.assertEqual(2, resolver.main())
 
+    def test_waits_through_shared_indexing_and_transient_feed_errors(self):
+        resolver = load_resolver()
+        slow_down = urllib.error.HTTPError(resolver.FEED, 429, "rate limited", None, None)
+        with patch.object(resolver, "shared_archive_available",
+                          side_effect=[False, False, False, False, False, slow_down, True]) as probe, \
+                patch.object(resolver.time, "monotonic", side_effect=[0, 0, 15, 30, 45, 60, 75]), \
+                patch.object(resolver.time, "sleep") as sleep, patch("sys.stdout", new_callable=io.StringIO):
+            resolver.wait_for_shared("1.0.0", 1200)
+            self.assertEqual(7, probe.call_count)
+            self.assertEqual([(15,)] * 6, [call.args for call in sleep.call_args_list])
+
+    def test_shared_wait_stops_at_the_deadline(self):
+        resolver = load_resolver()
+        with patch.object(resolver, "shared_archive_available", return_value=False), \
+                patch.object(resolver.time, "monotonic", side_effect=[0, 0, 10]), \
+                patch.object(resolver.time, "sleep") as sleep, patch("sys.stdout", new_callable=io.StringIO):
+            with self.assertRaisesRegex(TimeoutError, "Shared 1.0.0 to become restorable"):
+                resolver.wait_for_shared("1.0.0", 10)
+            sleep.assert_called_once_with(10)
+
+    def test_shared_wait_fails_immediately_on_a_permanent_http_error(self):
+        resolver = load_resolver()
+        forbidden = urllib.error.HTTPError(resolver.FEED, 403, "forbidden", None, None)
+        with patch.object(resolver, "shared_archive_available", side_effect=forbidden), \
+                patch.object(resolver.time, "sleep") as sleep:
+            with self.assertRaises(urllib.error.HTTPError):
+                resolver.wait_for_shared("1.0.0", 1200)
+            sleep.assert_not_called()
+
     def test_selecting_an_already_published_version_is_rejected(self):
         result = self.resolve({SANS_INDEX: ["7.0.0"]}, selected=[SANS])
         self.assertEqual("blocked", result["status"])

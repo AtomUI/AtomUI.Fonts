@@ -68,10 +68,11 @@ python3 scripts/release/verify_candidate_consumption.py "$candidate_dir" \
 `SourceRef`，可用 `Packages` 缩小范围。 `PublishToNuget` 默认为 `false`，用于构建和校验候选包。正式候选通过
 `--expected-commit` 核对来源。发布解析器根据公共源版本、选包及字族许可状态决定发布清单。 [发布解析器](../scripts/release/resolve_release_version.py)
 
-发布阶段复核构建阶段保存的同一份候选包、校验和及消费证据。共享依赖与字族包同批时，验证实际组合并先确认公共源
-可恢复所需共享版本，再上传依赖它的字族包。上传结果逐包记录，出现失败或结果不明时停止本批次的后续上传。
+发布阶段复核构建阶段保存的同一份候选包、校验和及消费证据。同批包含共享包时，工作流先上传共享包。字族包上传前，
+工作流最多等待 20 分钟，确认所需共享版本已进入公共源索引且包文件可下载。等待超时后可以等共享包就绪，再用 `Packages`
+选择剩余字族重新运行。上传结果逐包记录，上传失败或结果不明时停止本批次的后续上传。
 
 上传使用 NuGet 可信发布。NuGet 策略绑定 `AtomUI/AtomUI.Fonts` 仓库的 `release-fonts.yml` 和
 `production` 环境，包所有者为 `chinware`。GitHub 的 `production` 环境接受 `release/6.0` 分支。
-策略使用 `AtomUI.Fonts.*` 覆盖本仓字族包和共享包。只有发布作业可请求 GitHub OIDC，并在复核候选包后换取用于本次上传的短期凭据。
+策略使用 `AtomUI.Fonts.*` 覆盖本仓字族包和共享包。只有发布作业可请求 GitHub OIDC。共享包和字族包分别在各自上传前换取短期凭据。
 [NuGet 可信发布](https://learn.microsoft.com/en-us/nuget/nuget-org/trusted-publishing)
