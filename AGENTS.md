@@ -7,7 +7,7 @@
 - 所有字族包统一使用 build/Version.props 中的 FontsVersion，共享包独立使用 FontsSharedVersion。AvaloniaVersion 是编译与验证所用的版本，作为依赖下界写入 nuspec。
 - 字族包的公共约定集中在 build/FontPackage.props，由 src/Directory.Build.props 套用到 src/ 下的字族项目。新增字族时在 src/ 下建项目、放入 Assets 与三个公开类型、编写 font-manifest.json 与许可文件，并在 scripts/release/packages.json 登记。
 - 幂等守卫位于 src/AtomUI.Fonts.Shared，字族项目通过 ProjectReference 使用它。打包后由 NuGet 解析共享程序集。
-- 唯一的注册入口是各包的 `With<Family>Font(this AppBuilder)`。注册由应用负责，写在 AppBuilder 链上。
+- 应用在 AppBuilder 链上调用字族包提供的唯一注册入口。方法命名遵循字体扩展规范 FE-2-4。
 - 字体原始版本、资源校验值、实际变体和许可由各项目 font-manifest.json 记录。
 - Gallery 只负责目录与预览状态，字体注册在 Desktop 宿主的 AppBuilder 链上完成。
 - 工程内容直接说明本仓库的设计与规范。

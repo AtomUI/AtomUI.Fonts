@@ -35,7 +35,7 @@ using Avalonia;
 
 AppBuilder.Configure<App>()
     .UsePlatformDetect()
-    .WithAlibabaPuHuiTiFont()
+    .WithFontAlibabaPuHuiTi()
     .StartWithClassicDesktopLifetime(args);
 ```
 

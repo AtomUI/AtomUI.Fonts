@@ -16,18 +16,15 @@ dotnet add package AtomUI.Fonts.AlibabaPuHuiTi
 
 | 字族包 | 注册方法 | 字族 URI |
 |---|---|---|
-| `AtomUI.Fonts.AlibabaSans` | `WithAlibabaSansFont()` | `fonts:AlibabaSans#Alibaba Sans` |
-| `AtomUI.Fonts.AlibabaPuHuiTi` | `WithAlibabaPuHuiTiFont()` | `fonts:AlibabaPuHuiTi#Alibaba PuHuiTi 3.0` |
-| `AtomUI.Fonts.Inter` | `WithAtomUIInterFont()` | `fonts:AtomUIInter#Inter` |
-| `AtomUI.Fonts.JetBrainsMono` | `WithJetBrainsMonoFont()` | `fonts:JetBrainsMono#JetBrains Mono` |
+| `AtomUI.Fonts.AlibabaSans` | `WithFontAlibabaSans()` | `fonts:AlibabaSans#Alibaba Sans` |
+| `AtomUI.Fonts.AlibabaPuHuiTi` | `WithFontAlibabaPuHuiTi()` | `fonts:AlibabaPuHuiTi#Alibaba PuHuiTi 3.0` |
+| `AtomUI.Fonts.Inter` | `WithFontInter()` | `fonts:AtomUIInter#Inter` |
+| `AtomUI.Fonts.JetBrainsMono` | `WithFontJetBrainsMono()` | `fonts:JetBrainsMono#JetBrains Mono` |
 
 实际收录的字面、原始版本和许可来源见字族清单。 [Alibaba Sans 字体清单](../src/AtomUI.Fonts.AlibabaSans/font-manifest.json) · [Alibaba PuHuiTi 字体清单](../src/AtomUI.Fonts.AlibabaPuHuiTi/font-manifest.json) · [Inter 字体清单](../src/AtomUI.Fonts.Inter/font-manifest.json) · [JetBrains Mono 字体清单](../src/AtomUI.Fonts.JetBrainsMono/font-manifest.json)
 
-从 `AtomUI.Fonts.Inter` 6.x 升级时，将 `IAtomUIBuilder` 上的 `UseAtomUIInterFont()` 移到 `AppBuilder` 链，
-在 `UseAtomUI` 前调用 `WithAtomUIInterFont()`。原有的字族 URI 可继续使用。 [Inter 包说明](../src/AtomUI.Fonts.Inter/README.nuget.md)
-
-从 `AtomUI.Fonts.JetBrainsMono` 6.x 升级时，在 `AppBuilder` 链上调用 `WithJetBrainsMonoFont()`，放在 `UseAtomUI` 前，
-并移除原 `IAtomUIBuilder` 回调中的 `UseJetBrainsMonoFont()`。原有的字族 URI 可继续使用。 [JetBrains Mono 包说明](../src/AtomUI.Fonts.JetBrainsMono/README.nuget.md)
+从旧版升级时，按上表替换注册方法。应用如果还在 `IAtomUIBuilder` 回调中调用 `UseAtomUIInterFont()` 或
+`UseJetBrainsMonoFont()`，请将对应的注册移到 `AppBuilder` 链上的 `UseAtomUI` 之前。 [Inter 包说明](../src/AtomUI.Fonts.Inter/README.nuget.md) · [JetBrains Mono 包说明](../src/AtomUI.Fonts.JetBrainsMono/README.nuget.md)
 
 ## 在 Avalonia 应用中注册
 
@@ -39,7 +36,7 @@ using Avalonia;
 
 AppBuilder.Configure<App>()
     .UsePlatformDetect()
-    .WithAlibabaPuHuiTiFont()
+    .WithFontAlibabaPuHuiTi()
     .StartWithClassicDesktopLifetime(args);
 ```
 
@@ -57,7 +54,7 @@ using Avalonia;
 AppBuilder.Configure<App>()
     .UseAtomUIPlatformDetect()
     .WithAtomUIDefaultOptions()
-    .WithAlibabaPuHuiTiFont()
+    .WithFontAlibabaPuHuiTi()
     .UseAtomUI(ConfigureAtomUI)
     .StartWithClassicDesktopLifetime(args);
 ```
