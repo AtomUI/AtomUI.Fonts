@@ -136,17 +136,19 @@ def verify_candidates(directory, families, versions, candidates, rid):
 
         shutil.copyfile(ROOT / "global.json", root / "global.json")
         cache = root / "packages"
-        env = {**os.environ, "NUGET_PACKAGES": str(cache)}
+        # Avalonia's telemetry collector can outlive the build and lock the temporary cache on Windows.
+        env = {**os.environ, "NUGET_PACKAGES": str(cache), "AVALONIA_TELEMETRY_OPTOUT": "1"}
         report = {"rid": rid, "runs": {}, "restored": {}}
         for mode, options in (("framework-dependent", ("--self-contained", "false", "-p:UseAppHost=false")),
                               ("native-aot", ("-r", rid, "-p:PublishAot=true"))):
             restore_options = options[2:] if mode == "framework-dependent" else options
-            run("dotnet", "restore", "--configfile", "NuGet.Config", *restore_options, cwd=root, env=env)
+            run("dotnet", "restore", "--disable-build-servers", "--configfile", "NuGet.Config",
+                *restore_options, cwd=root, env=env)
             report["restored"][mode] = verify_restored(root, cache, required, expected)
             report["runs"][mode] = []
             for framework in FRAMEWORKS:
                 output = root / mode / framework
-                run("dotnet", "publish", "--no-restore", "-c", "Release", "-f", framework,
+                run("dotnet", "publish", "--disable-build-servers", "--no-restore", "-c", "Release", "-f", framework,
                     "-o", str(output), *options, cwd=root, env=env)
                 if mode == "native-aot":
                     executable = "Probe.exe" if rid.startswith("win-") else "Probe"
